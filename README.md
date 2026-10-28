@@ -8,6 +8,12 @@
 
 ROS 2 · Gazebo · GPU 드라이버가 필요 없다. **macOS · Ubuntu · Windows 모두 Node.js 하나로 실행된다.**
 
+| 조립 — 완성 상태 | 후방 — 노트북 화면이 뒤를 향함 |
+|---|---|
+| ![조립](docs/screenshots/01-assembly.png) | ![후방](docs/screenshots/02-rear-laptop.png) |
+| **분해도** | **회로 — 보드를 펼친 결선도** |
+| ![분해도](docs/screenshots/03-exploded.png) | ![회로](docs/screenshots/06-circuit.png) |
+
 ---
 
 ## 1. 실행하기
@@ -85,6 +91,8 @@ npm test           # 조향 기구학 + 결선도의 모든 선이 실제 핀에
 
 LiDAR 스캔(빨간 점), 전방 카메라 화면(오른쪽 아래), 주행 궤적, 벽 충돌이 나온다.
 
+![주행](docs/screenshots/05-drive.png)
+
 ### 회로 탭
 10단계 결선 가이드. 단계마다 **이유 · 작업 순서 · 계측 체크리스트**와 함께
 오른쪽에 **보드를 펼친 결선도**가 나온다.
@@ -93,11 +101,17 @@ LiDAR 스캔(빨간 점), 전방 카메라 화면(오른쪽 아래), 주행 궤�
 - `1.6×` · `2.2×` 로 확대하면 그 단계의 보드로 자동 이동, `맞춤` = 전체
 - `원본 도면` = mrider 문서의 그림, 아래 접힌 칸에 **Teensy 핀 배정표**와 **운전 모드별 제어권 표**
 
+![회로 확대 — 센서 → Teensy 단계](docs/screenshots/07-circuit-zoom.png)
+
 ### 보기 버튼
 - `측면` / `위` / `사선` — 시점
 - **`배치도`** — 치수가 들어간 평면도 + 측면도 (config 값으로 자동 생성)
 - `측면 제품사진 겹쳐보기` — 제품 사진을 실제 축척으로 겹쳐 모델 형상 비교
 - `부품 라벨` — 3D 부품 이름표, `흰/검` — 차체 색
+
+| 배치도 | 측면 제품사진 겹쳐보기 |
+|---|---|
+| ![배치도](docs/screenshots/08-layout.png) | ![사진 겹쳐보기](docs/screenshots/04-photo-overlay.png) |
 
 ---
 
@@ -133,6 +147,7 @@ MRider-Real/
 │   ├── src/kinematics.js    자전거 모델 · 회전반경 · 전복 (테스트 있음)
 │   ├── src/main.js          화면 · 조작
 │   └── public/              제품 사진 · mrider 원본 회로도 SVG
+├── docs/screenshots/        README 화면 캡처
 ├── images/                  실물 · 부품 · 하부 사진 (2026-10-28)
 ├── manual/                  차량 설명서 (한국어 defender.pdf, 폴란드어 QLS-8626)
 └── resources/
