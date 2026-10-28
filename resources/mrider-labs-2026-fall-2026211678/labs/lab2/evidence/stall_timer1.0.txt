@@ -1,0 +1,34 @@
+[INFO] [1790568701.899447961] [square_driver]: square_driver started
+[INFO] [1790568701.899976913] [square_driver]: straight  x=-2.71 y=+0.66  drift from start=0.00 m
+[INFO] [1790568702.903995444] [square_driver]: straight  x=-2.71 y=+0.66  drift from start=0.00 m
+[INFO] [1790568703.905443386] [square_driver]: straight  x=-2.56 y=+0.45  drift from start=0.25 m
+[INFO] [1790568704.912478174] [square_driver]: straight  x=-2.41 y=+0.26  drift from start=0.50 m
+[INFO] [1790568705.922372311] [square_driver]: turn      x=-2.26 y=+0.05  drift from start=0.76 m
+[INFO] [1790568706.932350569] [square_driver]: turn      x=-2.11 y=-0.15  drift from start=1.01 m
+[INFO] [1790568707.941819500] [square_driver]: turn      x=-2.01 y=-0.27  drift from start=1.16 m
+[INFO] [1790568708.951659741] [square_driver]: turn      x=-1.91 y=-0.38  drift from start=1.31 m
+[INFO] [1790568709.951678613] [square_driver]: turn      x=-1.80 y=-0.48  drift from start=1.46 m
+[INFO] [1790568710.959780115] [square_driver]: turn      x=-1.67 y=-0.57  drift from start=1.61 m
+[INFO] [1790568711.961520929] [square_driver]: turn      x=-1.54 y=-0.65  drift from start=1.75 m
+[INFO] [1790568712.963685572] [square_driver]: turn      x=-1.41 y=-0.71  drift from start=1.89 m
+[INFO] [1790568713.965052639] [square_driver]: turn      x=-1.27 y=-0.77  drift from start=2.03 m
+[INFO] [1790568714.974102751] [square_driver]: straight  x=-1.12 y=-0.81  drift from start=2.17 m
+[INFO] [1790568715.974142637] [square_driver]: straight  x=-0.96 y=-0.84  drift from start=2.31 m
+[INFO] [1790568716.984275800] [square_driver]: straight  x=-0.70 y=-0.87  drift from start=2.53 m
+[INFO] [1790568717.993871333] [square_driver]: straight  x=-0.46 y=-0.90  drift from start=2.74 m
+[INFO] [1790568719.003843526] [square_driver]: straight  x=-0.20 y=-0.93  drift from start=2.98 m
+[INFO] [1790568720.003963430] [square_driver]: turn      x=+0.05 y=-0.96  drift from start=3.20 m
+[INFO] [1790568721.013203560] [square_driver]: turn      x=+0.28 y=-0.98  drift from start=3.42 m
+Traceback (most recent call last):
+  File "/home/jisang/mrider/ros2_ws/install/lab2_square/lib/lab2_square/square_driver", line 33, in <module>
+    sys.exit(load_entry_point('lab2-square', 'console_scripts', 'square_driver')())
+  File "/home/jisang/mrider/ros2_ws/build/lab2_square/lab2_square/square_driver.py", line 74, in main
+    rclpy.shutdown()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+    _shutdown(context=context)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+    return context.shutdown()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+    self.__context.shutdown()
+rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[ros2run]: Process exited with failure 1

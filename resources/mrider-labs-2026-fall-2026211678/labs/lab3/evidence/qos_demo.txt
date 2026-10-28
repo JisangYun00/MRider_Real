@@ -1,0 +1,29 @@
+# Part 3 demo. Terminal 3 (publisher) and Terminal 4 (subscriber) ran at the same time;
+# copied from the user's terminals. Publisher output trimmed to the lines around the WARN.
+
+## Terminal 3
+$ ros2 topic pub --qos-reliability best_effort -r 5 /qos_demo std_msgs/msg/String '{data: hello}'
+publisher: beginning loop
+publishing #1: std_msgs.msg.String(data='hello')
+...
+publishing #18: std_msgs.msg.String(data='hello')
+
+[WARN] [1791291502.493349366] [_ros2cli_3318109]: New subscription discovered on topic '/qos_demo', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+publishing #19: std_msgs.msg.String(data='hello')
+...
+publishing #60: std_msgs.msg.String(data='hello')
+
+## Terminal 4 - reliable subscriber: no messages
+$ ros2 topic echo /qos_demo --qos-reliability reliable
+[WARN] [1791291502.493884228] [_ros2cli_3318279]: New publisher discovered on topic '/qos_demo', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+^C
+
+## Terminal 4 - best-effort subscriber: messages arrive
+$ ros2 topic echo /qos_demo --qos-reliability best_effort
+data: hello
+---
+data: hello
+---
+data: hello
+---
+(12 messages before ^C)

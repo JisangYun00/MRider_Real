@@ -1,0 +1,108 @@
+# Part 5. governor publisher changed to BEST_EFFORT (governor.py lines 18-19), governor
+# restarted 22:02:48 after the edit at 22:02:13. /cmd_vel_raw at 3.0 m/s (ros2 topic pub -r 10).
+$ ros2 topic info /cmd_vel_joy --verbose
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 1
+
+Node name: governor
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Endpoint type: PUBLISHER
+GID: 01.0f.b1.ff.68.c0.51.3f.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: twist_mux
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.b1.ff.20.95.b9.04.00.00.00.00.00.00.13.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+# vehicle speed at the same time (every 50th sample) - it still moves, clamped to 0.5
+$ ros2 topic echo /ackermann_steering_controller/odometry --field twist.twist.linear.x
+0.49999999999272404
+0.49999999999272404
+0.49999999999272404
+0.49999999999272404
+0.49999999999272404
+
+$ dpkg -l ros-humble-twist-mux
+ros-humble-twist-mux 4.3.0-1jammy.20260907.224309
+
+# ---- reliable subscriber added by hand, to reproduce the mismatch the lab expected ----
+# governor terminal (copied; lines from two terminals were interleaved in the copy)
+[WARN] [1791291917.420844842] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791291919.420895702] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791291919.692179795] [governor]: New subscription discovered on topic '/cmd_vel_joy', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[WARN] [1791291921.520828305] [governor]: clamped 3.00 -> 0.50 m/s
+
+# Terminal A - no messages, only the warning (governor publishing 10 Hz the whole time)
+$ ros2 topic echo /cmd_vel_joy --qos-reliability reliable
+[WARN] [1791291919.700626865] [_ros2cli_3330355]: New publisher discovered on topic '/cmd_vel_joy', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+
+# Terminal B, while Terminal A was running
+$ ros2 topic info /cmd_vel_joy --verbose
+Type: geometry_msgs/msg/Twist
+
+Publisher count: 1
+
+Node name: governor
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Endpoint type: PUBLISHER
+GID: 01.0f.b1.ff.68.c0.51.3f.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 2
+
+Node name: twist_mux
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.b1.ff.20.95.b9.04.00.00.00.00.00.00.13.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Node name: _ros2cli_3330355
+Node namespace: /
+Topic type: geometry_msgs/msg/Twist
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.b1.ff.33.d1.57.07.00.00.00.00.00.00.05.04.00.00.00.00.00.00.00.00
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite

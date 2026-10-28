@@ -1,0 +1,11 @@
+commanded v=0.50 w=1.00 for 30 s (sim time)
+odometry 100 Hz          R=1.491 m  centre from base_link: forward=-0.000 m left=+1.491 m  (2000 samples)
+odometry  10 Hz          R=1.491 m  centre from base_link: forward=-0.000 m left=+1.491 m  (200 samples)
+odometry   1 Hz          R=1.491 m  centre from base_link: forward=+0.000 m left=+1.491 m  (20 samples)
+ground truth (Gazebo)    R=1.653 m  centre from base_link: forward=+0.000 m left=+1.653 m  (1179 samples)
+
+commanded v=0.50 w=0.30 for 30 s (sim time)
+odometry 100 Hz          R=1.708 m  centre from base_link: forward=+0.000 m left=+1.708 m  (2000 samples)
+odometry  10 Hz          R=1.708 m  centre from base_link: forward=+0.000 m left=+1.708 m  (200 samples)
+odometry   1 Hz          R=1.708 m  centre from base_link: forward=+0.000 m left=+1.708 m  (20 samples)
+ground truth (Gazebo)    R=1.739 m  centre from base_link: forward=-0.002 m left=+1.739 m  (1178 samples)

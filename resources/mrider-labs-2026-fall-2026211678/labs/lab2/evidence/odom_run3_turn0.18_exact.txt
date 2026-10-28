@@ -1,0 +1,186 @@
+[INFO] [1790571056.142206496] [square_driver]: square_driver started
+[INFO] [1790571056.142814477] [square_driver]: straight  x=+0.40 y=-0.99  drift from start=0.00 m
+[INFO] [1790571057.148596272] [square_driver]: straight  x=+0.85 y=-1.00  drift from start=0.45 m
+[INFO] [1790571058.155670887] [square_driver]: straight  x=+1.35 y=-1.00  drift from start=0.95 m
+[INFO] [1790571059.157155868] [square_driver]: straight  x=+1.85 y=-1.00  drift from start=1.45 m
+[INFO] [1790571060.167239992] [square_driver]: turn      x=+2.36 y=-1.00  drift from start=1.96 m
+[INFO] [1790571061.171486318] [square_driver]: turn      x=+2.67 y=-0.99  drift from start=2.27 m
+[INFO] [1790571062.178294226] [square_driver]: turn      x=+2.97 y=-0.92  drift from start=2.57 m
+[INFO] [1790571063.178369117] [square_driver]: turn      x=+3.24 y=-0.81  drift from start=2.85 m
+[INFO] [1790571064.188254093] [square_driver]: turn      x=+3.50 y=-0.64  drift from start=3.12 m
+[INFO] [1790571065.197448521] [square_driver]: turn      x=+3.72 y=-0.44  drift from start=3.36 m
+[INFO] [1790571066.197596354] [square_driver]: turn      x=+3.90 y=-0.20  drift from start=3.59 m
+[INFO] [1790571067.199787770] [square_driver]: turn      x=+4.04 y=+0.06  drift from start=3.79 m
+[INFO] [1790571068.208459372] [square_driver]: turn      x=+4.12 y=+0.33  drift from start=3.95 m
+[INFO] [1790571069.218265661] [square_driver]: straight  x=+4.16 y=+0.67  drift from start=4.11 m
+[INFO] [1790571070.218339295] [square_driver]: straight  x=+4.17 y=+1.17  drift from start=4.35 m
+[INFO] [1790571071.220297018] [square_driver]: straight  x=+4.19 y=+1.67  drift from start=4.63 m
+[INFO] [1790571072.225842683] [square_driver]: straight  x=+4.20 y=+2.17  drift from start=4.94 m
+[INFO] [1790571073.225866865] [square_driver]: turn      x=+4.21 y=+2.65  drift from start=5.27 m
+[INFO] [1790571074.226802778] [square_driver]: turn      x=+4.19 y=+2.95  drift from start=5.47 m
+[INFO] [1790571075.234197146] [square_driver]: turn      x=+4.13 y=+3.24  drift from start=5.64 m
+[INFO] [1790571076.235518347] [square_driver]: turn      x=+4.01 y=+3.52  drift from start=5.78 m
+[INFO] [1790571077.245584939] [square_driver]: turn      x=+3.85 y=+3.77  drift from start=5.88 m
+[INFO] [1790571078.251552634] [square_driver]: turn      x=+3.64 y=+3.99  drift from start=5.95 m
+[INFO] [1790571079.251554648] [square_driver]: turn      x=+3.40 y=+4.17  drift from start=5.97 m
+[INFO] [1790571080.251602329] [square_driver]: turn      x=+3.14 y=+4.31  drift from start=5.97 m
+[INFO] [1790571081.256970893] [square_driver]: turn      x=+2.85 y=+4.40  drift from start=5.92 m
+[INFO] [1790571082.262863067] [square_driver]: straight  x=+2.49 y=+4.43  drift from start=5.81 m
+[INFO] [1790571083.264571983] [square_driver]: straight  x=+1.99 y=+4.45  drift from start=5.67 m
+[INFO] [1790571084.266101035] [square_driver]: straight  x=+1.49 y=+4.47  drift from start=5.57 m
+[INFO] [1790571085.266157924] [square_driver]: straight  x=+0.99 y=+4.48  drift from start=5.51 m
+[INFO] [1790571086.276128127] [square_driver]: turn      x=+0.53 y=+4.50  drift from start=5.49 m
+[INFO] [1790571087.276232995] [square_driver]: turn      x=+0.24 y=+4.48  drift from start=5.47 m
+[INFO] [1790571088.285360128] [square_driver]: turn      x=-0.05 y=+4.41  drift from start=5.42 m
+[INFO] [1790571089.285426211] [square_driver]: turn      x=-0.33 y=+4.29  drift from start=5.33 m
+[INFO] [1790571090.295371192] [square_driver]: turn      x=-0.58 y=+4.12  drift from start=5.21 m
+[INFO] [1790571091.303914333] [square_driver]: turn      x=-0.80 y=+3.91  drift from start=5.05 m
+[INFO] [1790571092.307574795] [square_driver]: turn      x=-0.97 y=+3.67  drift from start=4.86 m
+[INFO] [1790571093.307642668] [square_driver]: turn      x=-1.10 y=+3.40  drift from start=4.64 m
+[INFO] [1790571094.308781698] [square_driver]: turn      x=-1.19 y=+3.11  drift from start=4.40 m
+[INFO] [1790571095.318095626] [square_driver]: straight  x=-1.22 y=+2.72  drift from start=4.05 m
+[INFO] [1790571096.318163209] [square_driver]: straight  x=-1.25 y=+2.22  drift from start=3.61 m
+[INFO] [1790571097.328134439] [square_driver]: straight  x=-1.27 y=+1.72  drift from start=3.18 m
+[INFO] [1790571098.338084173] [square_driver]: straight  x=-1.29 y=+1.22  drift from start=2.78 m
+[INFO] [1790571099.348049951] [square_driver]: turn      x=-1.31 y=+0.79  drift from start=2.47 m
+[INFO] [1790571100.350548889] [square_driver]: turn      x=-1.29 y=+0.50  drift from start=2.25 m
+[INFO] [1790571101.359445727] [square_driver]: turn      x=-1.21 y=+0.21  drift from start=2.01 m
+[INFO] [1790571102.359505421] [square_driver]: turn      x=-1.08 y=-0.07  drift from start=1.75 m
+[INFO] [1790571103.359540862] [square_driver]: turn      x=-0.91 y=-0.31  drift from start=1.48 m
+[INFO] [1790571104.361055309] [square_driver]: turn      x=-0.70 y=-0.52  drift from start=1.20 m
+[INFO] [1790571105.368359975] [square_driver]: turn      x=-0.46 y=-0.70  drift from start=0.91 m
+[INFO] [1790571106.378312606] [square_driver]: turn      x=-0.18 y=-0.82  drift from start=0.61 m
+[INFO] [1790571107.379702708] [square_driver]: turn      x=+0.11 y=-0.90  drift from start=0.31 m
+[INFO] [1790571107.636127772] [square_driver]: square 1 done  drift=0.232 m
+[INFO] [1790571108.388988846] [square_driver]: straight  x=+0.53 y=-0.94  drift from start=0.14 m
+[INFO] [1790571109.388998522] [square_driver]: straight  x=+1.03 y=-0.96  drift from start=0.63 m
+[INFO] [1790571110.389027449] [square_driver]: straight  x=+1.53 y=-0.99  drift from start=1.13 m
+[INFO] [1790571111.398598092] [square_driver]: straight  x=+2.03 y=-1.02  drift from start=1.63 m
+[INFO] [1790571112.400589941] [square_driver]: turn      x=+2.42 y=-1.04  drift from start=2.02 m
+[INFO] [1790571113.400834852] [square_driver]: turn      x=+2.72 y=-1.01  drift from start=2.32 m
+[INFO] [1790571114.407800127] [square_driver]: turn      x=+3.01 y=-0.93  drift from start=2.61 m
+[INFO] [1790571115.409091502] [square_driver]: turn      x=+3.27 y=-0.79  drift from start=2.88 m
+[INFO] [1790571116.409157192] [square_driver]: turn      x=+3.52 y=-0.62  drift from start=3.14 m
+[INFO] [1790571117.410965662] [square_driver]: turn      x=+3.73 y=-0.40  drift from start=3.38 m
+[INFO] [1790571118.419774509] [square_driver]: turn      x=+3.89 y=-0.16  drift from start=3.59 m
+[INFO] [1790571119.420103714] [square_driver]: turn      x=+4.02 y=+0.12  drift from start=3.78 m
+[INFO] [1790571120.429787097] [square_driver]: turn      x=+4.09 y=+0.41  drift from start=3.95 m
+[INFO] [1790571121.439410070] [square_driver]: straight  x=+4.12 y=+0.87  drift from start=4.16 m
+[INFO] [1790571122.439434785] [square_driver]: straight  x=+4.16 y=+1.37  drift from start=4.44 m
+[INFO] [1790571123.449452238] [square_driver]: straight  x=+4.19 y=+1.87  drift from start=4.75 m
+[INFO] [1790571124.458071547] [square_driver]: straight  x=+4.22 y=+2.37  drift from start=5.09 m
+[INFO] [1790571125.467971583] [square_driver]: turn      x=+4.23 y=+2.73  drift from start=5.34 m
+[INFO] [1790571126.477918072] [square_driver]: turn      x=+4.20 y=+3.03  drift from start=5.53 m
+[INFO] [1790571127.479505328] [square_driver]: turn      x=+4.11 y=+3.32  drift from start=5.68 m
+[INFO] [1790571128.483987912] [square_driver]: turn      x=+3.97 y=+3.58  drift from start=5.80 m
+[INFO] [1790571129.484065015] [square_driver]: turn      x=+3.79 y=+3.82  drift from start=5.89 m
+[INFO] [1790571130.494015106] [square_driver]: turn      x=+3.57 y=+4.03  drift from start=5.93 m
+[INFO] [1790571131.501104389] [square_driver]: turn      x=+3.32 y=+4.19  drift from start=5.94 m
+[INFO] [1790571132.511025062] [square_driver]: turn      x=+3.04 y=+4.30  drift from start=5.92 m
+[INFO] [1790571133.520926351] [square_driver]: straight  x=+2.74 y=+4.37  drift from start=5.85 m
+[INFO] [1790571134.522487014] [square_driver]: straight  x=+2.25 y=+4.41  drift from start=5.71 m
+[INFO] [1790571135.522629013] [square_driver]: straight  x=+1.75 y=+4.44  drift from start=5.60 m
+[INFO] [1790571136.532321475] [square_driver]: straight  x=+1.25 y=+4.48  drift from start=5.53 m
+[INFO] [1790571137.538056993] [square_driver]: turn      x=+0.75 y=+4.51  drift from start=5.51 m
+[INFO] [1790571138.542512463] [square_driver]: turn      x=+0.43 y=+4.52  drift from start=5.51 m
+[INFO] [1790571139.542550890] [square_driver]: turn      x=+0.13 y=+4.48  drift from start=5.47 m
+[INFO] [1790571140.544099963] [square_driver]: turn      x=-0.15 y=+4.38  drift from start=5.40 m
+[INFO] [1790571141.553078041] [square_driver]: turn      x=-0.41 y=+4.24  drift from start=5.29 m
+[INFO] [1790571142.563043027] [square_driver]: turn      x=-0.65 y=+4.05  drift from start=5.15 m
+[INFO] [1790571143.573005311] [square_driver]: turn      x=-0.85 y=+3.82  drift from start=4.97 m
+[INFO] [1790571144.575463312] [square_driver]: turn      x=-1.00 y=+3.57  drift from start=4.77 m
+[INFO] [1790571145.575505649] [square_driver]: turn      x=-1.11 y=+3.29  drift from start=4.54 m
+[INFO] [1790571146.585467232] [square_driver]: straight  x=-1.18 y=+2.97  drift from start=4.26 m
+[INFO] [1790571147.594275259] [square_driver]: straight  x=-1.22 y=+2.47  drift from start=3.82 m
+[INFO] [1790571148.597486933] [square_driver]: straight  x=-1.25 y=+1.97  drift from start=3.39 m
+[INFO] [1790571149.607488665] [square_driver]: straight  x=-1.29 y=+1.47  drift from start=2.98 m
+[INFO] [1790571150.616924320] [square_driver]: turn      x=-1.33 y=+0.98  drift from start=2.62 m
+[INFO] [1790571151.625784281] [square_driver]: turn      x=-1.33 y=+0.68  drift from start=2.41 m
+[INFO] [1790571152.635851388] [square_driver]: turn      x=-1.28 y=+0.39  drift from start=2.17 m
+[INFO] [1790571153.645799843] [square_driver]: turn      x=-1.18 y=+0.10  drift from start=1.92 m
+[INFO] [1790571154.654632823] [square_driver]: turn      x=-1.03 y=-0.16  drift from start=1.65 m
+[INFO] [1790571155.654756292] [square_driver]: turn      x=-0.84 y=-0.39  drift from start=1.38 m
+[INFO] [1790571156.664805340] [square_driver]: turn      x=-0.61 y=-0.58  drift from start=1.08 m
+[INFO] [1790571157.674089251] [square_driver]: turn      x=-0.35 y=-0.73  drift from start=0.79 m
+[INFO] [1790571158.684100685] [square_driver]: turn      x=-0.06 y=-0.83  drift from start=0.49 m
+[INFO] [1790571159.236169845] [square_driver]: square 2 done  drift=0.323 m
+[INFO] [1790571159.694016960] [square_driver]: straight  x=+0.31 y=-0.89  drift from start=0.14 m
+[INFO] [1790571160.699151276] [square_driver]: straight  x=+0.81 y=-0.93  drift from start=0.41 m
+[INFO] [1790571161.703710969] [square_driver]: straight  x=+1.30 y=-0.98  drift from start=0.91 m
+[INFO] [1790571162.703812751] [square_driver]: straight  x=+1.80 y=-1.02  drift from start=1.40 m
+[INFO] [1790571163.705429137] [square_driver]: turn      x=+2.25 y=-1.06  drift from start=1.85 m
+[INFO] [1790571164.713846451] [square_driver]: turn      x=+2.55 y=-1.05  drift from start=2.15 m
+[INFO] [1790571165.723831579] [square_driver]: turn      x=+2.85 y=-1.00  drift from start=2.45 m
+[INFO] [1790571166.733795581] [square_driver]: turn      x=+3.13 y=-0.89  drift from start=2.73 m
+[INFO] [1790571167.742580397] [square_driver]: turn      x=+3.38 y=-0.73  drift from start=3.00 m
+[INFO] [1790571168.752562851] [square_driver]: turn      x=+3.61 y=-0.53  drift from start=3.24 m
+[INFO] [1790571169.752585387] [square_driver]: turn      x=+3.80 y=-0.30  drift from start=3.47 m
+[INFO] [1790571170.759251130] [square_driver]: turn      x=+3.94 y=-0.03  drift from start=3.67 m
+[INFO] [1790571171.759321144] [square_driver]: turn      x=+4.03 y=+0.25  drift from start=3.84 m
+[INFO] [1790571172.769301268] [square_driver]: straight  x=+4.09 y=+0.66  drift from start=4.04 m
+[INFO] [1790571173.770572620] [square_driver]: straight  x=+4.14 y=+1.15  drift from start=4.31 m
+[INFO] [1790571174.777516499] [square_driver]: straight  x=+4.19 y=+1.65  drift from start=4.62 m
+[INFO] [1790571175.777543805] [square_driver]: straight  x=+4.23 y=+2.15  drift from start=4.96 m
+[INFO] [1790571176.787448589] [square_driver]: turn      x=+4.27 y=+2.56  drift from start=5.26 m
+[INFO] [1790571177.795835781] [square_driver]: turn      x=+4.26 y=+2.86  drift from start=5.45 m
+[INFO] [1790571178.795846566] [square_driver]: turn      x=+4.20 y=+3.15  drift from start=5.62 m
+[INFO] [1790571179.795927749] [square_driver]: turn      x=+4.08 y=+3.43  drift from start=5.76 m
+[INFO] [1790571180.804779308] [square_driver]: turn      x=+3.92 y=+3.68  drift from start=5.85 m
+[INFO] [1790571181.814785002] [square_driver]: turn      x=+3.72 y=+3.91  drift from start=5.92 m
+[INFO] [1790571182.824706770] [square_driver]: turn      x=+3.48 y=+4.09  drift from start=5.94 m
+[INFO] [1790571183.826384843] [square_driver]: turn      x=+3.21 y=+4.23  drift from start=5.93 m
+[INFO] [1790571184.829756772] [square_driver]: turn      x=+2.93 y=+4.32  drift from start=5.88 m
+[INFO] [1790571185.829832825] [square_driver]: straight  x=+2.49 y=+4.37  drift from start=5.76 m
+[INFO] [1790571186.831083914] [square_driver]: straight  x=+2.00 y=+4.43  drift from start=5.65 m
+[INFO] [1790571187.838342408] [square_driver]: straight  x=+1.50 y=+4.48  drift from start=5.58 m
+[INFO] [1790571188.848373855] [square_driver]: straight  x=+1.00 y=+4.53  drift from start=5.56 m
+[INFO] [1790571189.858308953] [square_driver]: turn      x=+0.62 y=+4.57  drift from start=5.56 m
+[INFO] [1790571190.868102604] [square_driver]: turn      x=+0.32 y=+4.55  drift from start=5.54 m
+[INFO] [1790571191.878090809] [square_driver]: turn      x=+0.02 y=+4.48  drift from start=5.48 m
+[INFO] [1790571192.888031157] [square_driver]: turn      x=-0.25 y=+4.36  drift from start=5.39 m
+[INFO] [1790571193.896773352] [square_driver]: turn      x=-0.50 y=+4.19  drift from start=5.26 m
+[INFO] [1790571194.898877195] [square_driver]: turn      x=-0.72 y=+3.98  drift from start=5.10 m
+[INFO] [1790571195.908818995] [square_driver]: turn      x=-0.90 y=+3.74  drift from start=4.91 m
+[INFO] [1790571196.910185729] [square_driver]: turn      x=-1.03 y=+3.47  drift from start=4.68 m
+[INFO] [1790571197.911573887] [square_driver]: turn      x=-1.11 y=+3.19  drift from start=4.44 m
+[INFO] [1790571198.921556185] [square_driver]: straight  x=-1.17 y=+2.71  drift from start=4.02 m
+[INFO] [1790571199.921704233] [square_driver]: straight  x=-1.23 y=+2.21  drift from start=3.59 m
+[INFO] [1790571200.924547878] [square_driver]: straight  x=-1.29 y=+1.72  drift from start=3.19 m
+[INFO] [1790571201.934570285] [square_driver]: straight  x=-1.34 y=+1.22  drift from start=2.82 m
+[INFO] [1790571202.944527348] [square_driver]: turn      x=-1.37 y=+0.88  drift from start=2.58 m
+[INFO] [1790571203.946050614] [square_driver]: turn      x=-1.35 y=+0.58  drift from start=2.35 m
+[INFO] [1790571204.946915727] [square_driver]: turn      x=-1.28 y=+0.29  drift from start=2.11 m
+[INFO] [1790571205.946948104] [square_driver]: turn      x=-1.15 y=+0.02  drift from start=1.85 m
+[INFO] [1790571206.948490756] [square_driver]: turn      x=-0.98 y=-0.23  drift from start=1.58 m
+[INFO] [1790571207.955648225] [square_driver]: turn      x=-0.77 y=-0.44  drift from start=1.29 m
+[INFO] [1790571208.956998055] [square_driver]: turn      x=-0.52 y=-0.61  drift from start=1.00 m
+[INFO] [1790571209.957028953] [square_driver]: turn      x=-0.25 y=-0.74  drift from start=0.70 m
+[INFO] [1790571210.836120086] [square_driver]: square 3 done  drift=0.443 m
+[INFO] [1790571210.958930153] [square_driver]: straight  x=+0.04 y=-0.82  drift from start=0.40 m
+[INFO] [1790571211.968823915] [square_driver]: straight  x=+0.54 y=-0.89  drift from start=0.17 m
+[INFO] [1790571212.968868589] [square_driver]: straight  x=+1.03 y=-0.95  drift from start=0.64 m
+[INFO] [1790571213.977206098] [square_driver]: straight  x=+1.53 y=-1.01  drift from start=1.13 m
+[INFO] [1790571214.979300028] [square_driver]: turn      x=+2.03 y=-1.08  drift from start=1.63 m
+[INFO] [1790571215.989225885] [square_driver]: turn      x=+2.34 y=-1.10  drift from start=1.94 m
+[INFO] [1790571216.994296290] [square_driver]: turn      x=+2.64 y=-1.07  drift from start=2.24 m
+[INFO] [1790571217.998533780] [square_driver]: turn      x=+2.93 y=-0.99  drift from start=2.53 m
+[INFO] [1790571218.998644258] [square_driver]: turn      x=+3.20 y=-0.86  drift from start=2.80 m
+[INFO] [1790571219.999859669] [square_driver]: turn      x=+3.44 y=-0.69  drift from start=3.06 m
+[INFO] [1790571221.007486815] [square_driver]: turn      x=+3.65 y=-0.48  drift from start=3.29 m
+[INFO] [1790571222.017601982] [square_driver]: turn      x=+3.82 y=-0.23  drift from start=3.51 m
+[INFO] [1790571223.027514366] [square_driver]: turn      x=+3.94 y=+0.05  drift from start=3.69 m
+[INFO] [1790571224.036280335] [square_driver]: straight  x=+4.02 y=+0.38  drift from start=3.87 m
+[INFO] [1790571225.046104246] [square_driver]: straight  x=+4.09 y=+0.88  drift from start=4.14 m
+Traceback (most recent call last):
+  File "/home/jisang/mrider/ros2_ws/install/lab2_square/lib/lab2_square/square_driver", line 33, in <module>
+    sys.exit(load_entry_point('lab2-square', 'console_scripts', 'square_driver')())
+  File "/home/jisang/mrider/ros2_ws/build/lab2_square/lab2_square/square_driver.py", line 84, in main
+    rclpy.shutdown()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/__init__.py", line 130, in shutdown
+    _shutdown(context=context)
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/utilities.py", line 58, in shutdown
+    return context.shutdown()
+  File "/opt/ros/humble/local/lib/python3.10/dist-packages/rclpy/context.py", line 102, in shutdown
+    self.__context.shutdown()
+rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:241
+[ros2run]: Process exited with failure 1

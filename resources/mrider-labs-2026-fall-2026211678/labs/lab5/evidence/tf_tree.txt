@@ -1,0 +1,59 @@
+$ ros2 run tf2_ros tf2_echo odom base_link --ros-args -p use_sim_time:=true   # with slam.launch.py running
+At time 86.240000000
+- Translation: [0.000, -0.000, 0.000]
+- Rotation: in RPY (degree) [0.000, -0.000, 0.000]
+At time 87.240000000
+- Translation: [0.000, -0.000, 0.000]
+- Rotation: in RPY (degree) [0.000, -0.000, 0.000]
+
+# while driving straight at 0.5 m/s (ros2 topic pub /cmd_vel_joy)
+At time 101.320000000
+- Translation: [0.505, 0.000, 0.000]
+At time 102.320000000
+- Translation: [1.005, 0.000, 0.000]
+At time 103.320000000
+- Translation: [1.505, 0.000, 0.000]
+
+$ ros2 run tf2_ros tf2_echo base_link laser_link --ros-args -p use_sim_time:=true   # same moment
+At time 0.0
+- Translation: [0.284, 0.000, 0.590]
+At time 0.0
+- Translation: [0.284, 0.000, 0.590]
+
+$ ros2 topic info -v /tf_static | grep "Node name"
+Node name: robot_state_publisher
+Node namespace: /
+Node name: transform_listener_impl_631fc90f2af0
+Node namespace: /
+Node name: transform_listener_impl_616dbd131940
+Node namespace: /
+$ ros2 topic info -v /tf | grep "Node name"
+Node name: robot_state_publisher
+Node namespace: /
+Node name: ekf_filter_node
+Node namespace: /
+Node name: slam_toolbox
+Node namespace: /
+Node name: slam_toolbox
+Node namespace: /
+Node namespace: /
+Node namespace: /
+
+$ ros2 topic echo --once /tf_static   # (parent -> child) pairs, transient_local
+ mast_link	 -> camera_link
+ camera_link	 -> camera_optical_link
+ base_link	 -> chassis_link
+ base_link	 -> equipment_plate_link
+ base_link	 -> imu_link
+ mast_link	 -> laser_link
+ base_link	 -> mast_link
+
+$ ros2 topic echo /tf   # (parent -> child) pairs counted over 3 s
+     46  base_link	 -> front_left_steer_link
+     46  base_link	 -> front_right_steer_link
+     46  base_link	 -> rear_left_wheel_link
+     46  base_link	 -> rear_right_wheel_link
+     46  front_left_steer_link	 -> front_left_wheel_link
+     46  front_right_steer_link	 -> front_right_wheel_link
+    115  map	 -> odom
+    115  odom	 -> base_link

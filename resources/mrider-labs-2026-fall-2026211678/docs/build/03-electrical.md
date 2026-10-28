@@ -1,0 +1,513 @@
+# 3. Electrical & Wiring
+
+**Goal:** build the power and signal harness, including the authority MUX and E-stop.
+
+Wire the traction rail, the isolated logic rail, the motor driver, the Teensy,
+the relay-MUX (STOCK vs. DBW), the hardware RC signal MUX, and the hardware E-stop. Verify
+rail isolation and default-to-stock behavior before energizing anything downstream.
+
+- **Prerequisites:** Section 2 complete.
+- **Specification:** [design/dbw.md](../design/dbw.md), [design/safety.md](../design/safety.md)
+- **Expected outcome:** harness continuity-checked; relay defaults to STOCK; E-stop cuts
+  traction power only.
+
+> [!WARNING]
+> **Draft — not yet validated on hardware**
+>
+> This wiring plan is derived from the
+> [architecture.md power tree](../design/architecture.md#5-power-tree-and-safetyauthority-chain)
+> and [safety.md](../design/safety.md). It has **not** been built. Fuse values, wire gauges,
+> and relay contact ratings depend on the stall currents you measured in step 2 and are
+> marked *(measure during bring-up)*.
+
+> [!CAUTION]
+> **This is the step where mistakes become dangerous**
+>
+> Everything before this was mechanical. From here the vehicle can move under power. Wire
+> the E-stop and the MUX **first**, verify default-to-STOCK **before** energizing the
+> motor driver, and keep the vehicle wheels-off until step 7.
+
+---
+
+## 3.1 The two rails
+
+MRider has exactly two power rails, and the split is safety-critical.
+
+```
+Chassis traction pack
+  │
+  └──▶ E-stop contactor (cuts TRACTION only) ──▶ Relay MUX ──┬──▶ STOCK: parent-remote receiver + ESC
+                                                             └──▶ DBW:   Motor driver B+
+                                                                          ├─ M1 → steering gearmotor
+                                                                          └─ M2 → paralleled drive motors
+
+12 V logic battery ─┬─▶ UBEC A ─▶ 5 V ─▶ Teensy 4.1 VIN   (and nothing else)
+                    │                         └─▶ Teensy 3.3 V pin ─┬─▶ AS5600 (I²C)
+                    │                                               └─▶ 2 × Hall latch + pull-ups
+                    ├─▶ UBEC B ─▶ 5 V ─┬─▶ RC receiver
+                    │                  ├─▶ hardware RC signal MUX
+                    │                  └─▶ motor driver signal logic
+                    └─▶ 12 V direct ───┬─▶ relay MUX coils
+                                       └─▶ E-stop contactor coil
+
+Laptop ──▶ its own internal battery (NOT wired to traction in v1)
+```
+
+
+> [!IMPORTANT]
+> **Two things that diagram fixes, both of which this page used to get wrong**
+>
+> ![The logic side of MRider: the logic battery feeding two UBECs and a direct 12 V tap, the Teensy's own 3.3 V pin feeding the AS5600 and the Hall latches, the Teensy and receiver both feeding the Pololu signal MUX into the motor driver, and the E-stop's two NC contacts breaking the contactor coil and the relay MUX coil separately](../images/logic-signal-wiring.svg)
+>
+> **1. There is no 3.3 V rail.** This page used to say the angle sensor takes *"3.3 V from the logic
+> rail"* — but **the logic rail is 5 V.** The 3.3 V comes from the **Teensy's own regulator**, which
+> is correct and also a budget: everything on it shares the Teensy's 3.3 V pin, so the AS5600, both
+> Hall latches and their pull-ups all draw from one source. None of them is hungry, but it has to be
+> counted rather than assumed.
+>
+> **2. The two UBECs are split by AUTHORITY LAYER, not by current.** **UBEC A carries the Teensy
+> alone. UBEC B carries the receiver, the signal MUX and the driver's signal logic.** The reason is
+> the whole justification for [D3](../design/dbw.md#112-hardware-rc-signal-mux-the-d3-condition):
+> the hardware override exists to survive the Teensy. **Put both on one regulator and a single UBEC
+> failure takes out the override and the thing it overrides at the same time.** Split this way, a
+> UBEC A failure leaves the receiver, the MUX and the driver alive — flip `SEL` to slave and drive
+> it off the field by hand.
+
+| Rail | Feeds | Dies when |
+|---|---|---|
+| **Traction / motor** | Driver B+, M1 (steering gearmotor), M2 (drive motors) | E-stop pressed, MUX drops, pack disconnected |
+| **Isolated logic** | Teensy, angle sensor, RC receiver, signal MUX, motor driver signal logic, MUX coil driver | Logic battery disconnected only |
+
+> [!CAUTION]
+> **The logic rail is now a separate battery, not a tap off the pack**
+>
+> The superseded design got logic isolation from the Pixhawk's PM02 power module. **That
+> part is deleted**, so the isolation must be built explicitly — a dedicated 12 V battery and
+> DC-DC, from day one, not as a retrofit
+> ([safety.md §5](../design/safety.md#5-power-rail-isolation-and-brownout-protection)).
+>
+> This matters more than it did before. The Teensy holds the **entire** safety supervisor —
+> the position loop, throttle shaping, the staleness watchdog, RC serial decode, arming. A reset
+> mid-drive loses every firmware-layer protection at once (FMEA row 4, severity 5). There is
+> no second controller to survive it.
+
+> [!NOTE]
+> **The steering gearmotor is on the traction rail — deliberately**
+>
+> [safety.md §4.1](../design/safety.md#4-steering-motor-power-rail-assignment-and-power-loss-behavior-pinned)
+> pins this. The consequence is that **E-stop de-energizes the steering motor and the
+> column freewheels**. That is the intended, analyzed behavior — acceptable at ≤ walking
+> speed with an operator alongside. Putting the steering motor on the logic rail would risk
+> browning out the Teensy on a steering stall, and would leave a live actuator after an
+> emergency stop. Do not "improve" this.
+
+**Brownout isolation is the point of the split.** Motor stalls sag the traction rail. The
+logic rail must not follow. Use adequate hold-up capacitance and put the undervoltage monitor
+on the **logic** rail.
+
+## 3.2 Per-rail fuse and gauge table
+
+Fuse for the **stall** current, not the nominal draw, and size wire for the fuse.
+
+> [!IMPORTANT]
+> **Put each fuse at its battery, not at its load — and pick the holder style from that**
+>
+> A fuse protects everything **downstream** of it, and nothing upstream. Keep that unprotected stub
+> as short as the hardware allows: **at the traction pack** for the 25 A, **at the logic pack** for
+> the 5 A. On this vehicle the stub is a few centimetres of insulated lead between the stock
+> connector and the fuse, which is what the rule is asking for.
+>
+> That placement decides the holder style, which is otherwise a coin toss:
+>
+> | | best where | why |
+> |---|---|---|
+> | **Panel/spade holder** | screwed to a plate or enclosure wall at the battery | **Fixed, findable, labelable.** You choose the wire gauge and crimp your own spades, and you can unplug without cutting |
+> | **Inline pigtail** | a run with nothing to mount to, or an exposed location | Waterproof cap, no mounting. But it dangles in the harness, and its wire gauge is whatever the vendor used |
+>
+> **Prefer the panel type.** Thirteen students will debug three vehicles, and **a fuse nobody can
+> find is a fuse nobody checks** — a blown one then reads as a dead controller. Use the inline type
+> only where there is genuinely nothing to screw a holder to, or where the spot is exposed to
+> weather.
+>
+> **If the panel type is short of stock, take inline for all three rather than mixing.** Three
+> vehicles that differ from each other cost more than the style does: a lab instruction that is
+> true of one vehicle and false of another is worse than either style. And the thing the panel
+> mount was really buying — *findability* — is better bought directly: **label the holder, and
+> record its location** on the per-vehicle calibration sheet.
+
+| Rail / branch | What protects it | Wire | Fuse? |
+|---|---|---|:---:|
+| **Traction pack → E-stop → MUX → driver B+** | **25 A blade fuse, at the pack** | AWG 14 | **yes — 1** |
+| Driver M2 → paralleled drive motors | the driver's current limit, set to **20 A** | AWG 14 | no |
+| Driver M1 → steering gearmotor | same current limit | AWG 14 | no |
+| **Logic pack → UBEC inputs + MUX coils** | **5 A blade fuse, at the pack** | AWG 18 | **yes — 1** |
+| UBEC → Teensy, sensor, RC RX, signal MUX | the UBEC's own 3 A limit | AWG 20 | no |
+
+**Two fuses per vehicle, one at each battery.** Not one per row.
+
+> [!NOTE]
+> **Why the branches are not individually fused**
+>
+> An earlier revision of this table asked for a fuse on every row and sized none of them, because
+> nothing had been measured yet. With the gauges settled, most of those rows do not want one.
+>
+> **A branch needs its own fuse only when its wire is thinner than what the upstream fuse
+> protects.** The traction side is 2.5 mm² end to end, so the 25 A fuse at the pack protects all of
+> it; a second fuse downstream would guard nothing the first does not.
+>
+> **And on the motor branches a fuse would be actively worse.** The driver's current limit is
+> already the mitigation [FMEA row 6](../design/safety.md#7-fmea-lightweight) relies on, and it
+> **clamps and recovers**. A fuse in the same place **blows and stays blown** — a steering stall
+> during a lab would end with dead steering and a field repair, where the current limit ends with
+> the motor sitting there warm.
+>
+> Fuses earn their place at the **batteries**, against the fault a current limit cannot see: a short
+> anywhere in the harness **MRider adds**.
+>
+> That is the realistic scenario, and it is duller than it sounds. The vehicle's own terminals are
+> insulated and connectorised, so there is nothing to drop a spanner across. What there *is*, is
+> several metres of new wiring routed by **thirteen students** through a chassis they are drilling,
+> bolting and re-opening across a semester — pinched under a panel, chafed on a bracket edge, or
+> landed on the wrong terminal. A pack of this chemistry will push hundreds of amps into any of
+> those, and the driver's current limit sits downstream and never sees it.
+
+> [!CAUTION]
+> **Verify paralleled drive-motor stall current against 32 A/channel**
+>
+> This is [FMEA row 7](../design/safety.md#7-fmea-lightweight) and an explicit cross-check
+> in [dbw.md §13](../design/dbw.md#13-cross-checks-and-open-follow-ups). If the two
+> paralleled rear motors can exceed 32 A stalled, you must either current-limit in the
+> driver's configuration or select lower-draw motors. Measure it — a locked-rotor test
+> with a clamp meter and a current-limited supply — do not assume.
+
+## 3.3 The three taps
+
+Reversibility comes from three keyed inline connectors that intercept the stock harness
+without cutting it ([dbw.md §11.5](../design/dbw.md#115-3-tap-connector-spec-minimally-invasive)).
+
+| Tap | Intercepts | MUX side | Notes |
+|---|---|---|---|
+| **Throttle tap** | stock throttle motor leads | NC → stock ECU, NO → driver M2 | paralleled rear motors |
+| **Steering tap** | stock steering motor leads | NC → stock ECU, NO → driver M1 | MRider adds the gearmotor if the column had none. **Note the M1/M2 assignment is inverted vs. mrover** — intentional, see [dbw.md §2.1](../design/dbw.md#21-actuator) (finding F6) |
+| **Power tap** | chassis traction pack | feeds the motor driver's B+ only | fused. The logic rail is a **separate battery** (§3.1), not tapped from here. **Tap at the battery, upstream of the stock inline protector** — see the caution below |
+
+> [!CAUTION]
+> **Take the power tap upstream of the stock inline device, not downstream**
+>
+> The 2026 vehicle carries a **10 A** protector in the battery `+` line to the stock ECU, with
+> **no manual reset** — an auto-resetting thermal breaker. Tapping downstream of it would put a
+> device that **re-closes by itself** inside the DBW traction path: traction could return
+> unannounced, minutes after a thermal trip, with no operator action. Nothing else in this design
+> re-energizes itself, and the [failsafe matrix](../design/safety.md#2-failsafe-matrix) has no row
+> for it.
+>
+> Tapping at the battery leaves that device in the **stock** branch, where it is the factory
+> protection and where a parent is watching. MRider's own fusing (§3.2) then protects the DBW
+> branch, sized to measured stall current — which is what that table is for.
+
+### Wire gauge — match the stock harness for the taps, size the new runs yourself
+
+The throttle and steering taps carry **the stock currents through the stock motors**. The loads do
+not change, so **matching the conductor area of the stock harness is correct by construction** —
+the manufacturer sized it for these motors, this pack, and this duty, and had it certified.
+
+> [!NOTE]
+> **Do not measure the stock harness. Use 1.5 mm² and move on.**
+>
+> An earlier revision of this page had you strip the insulation, count strands, measure strand
+> diameter, and compute the area — because the 2026 harness marking
+> (`ZR-RVV-300/300V-XF3061-2007`) gives type and voltage class but **no cross-section**.
+>
+> That procedure was disproportionate to the currents involved. The stock ECU is rated **20 A
+> max** and sits behind a **10 A** device, and the motor driver's channel limit is **30 A**. At
+> those currents over the ~1 m runs on this vehicle:
+>
+> | Conductor | drop at 10 A | drop at 30 A |
+> |---|---:|---:|
+> | 1.0 mm² | 0.35 V (2.9 %) | 1.05 V (8.8 %) |
+> | **1.5 mm²** | **0.23 V (1.9 %)** | **0.70 V (5.8 %)** |
+>
+> **Use AWG 14 (≈2.1 mm²) silicone on the traction side** and **AWG 18–20 (≈0.5–0.8 mm²)** for
+> logic and signal. Two numbers, no measurement. Both units are given because the design records
+> mm² and Korean listings sell by AWG — and **AWG counts down as the wire gets thicker**.
+>
+> *Corrected 2026-10-02.* This box previously said 1.5 mm², which the table above justifies on
+> **voltage drop** — and drop was never the binding constraint. **Ampacity is:** 1.5 mm² is ≈16 AWG,
+> good for 18–22 A in chassis wiring, and it sits behind a **25 A** fuse. The wire would overheat
+> before the fuse acted, which inverts the thing a fuse is for. 2.5 mm² (≈14 AWG, 25–32 A) puts the
+> fuse back below the wire.
+>
+> Silicone rather than PVC for the reason the BOM already gives ([§1.5](01-bom-sourcing.md)):
+> finer strands where the harness moves, and 180–200 °C against PVC's 70 °C.
+
+**One place does differ from stock**, and it is worth a sentence rather than a procedure:
+
+```
+pack ──▶ power tap ──▶ E-stop contactor ──▶ relay MUX ──▶ driver B+
+```
+
+The stock ECU is capped at 20 A and sits behind a 10 A device; the motor driver will deliver **30 A
+continuous** into a stalled pair if you let it. So this branch can carry more than the stock harness
+ever did — which is an argument for setting the **driver's current limit** deliberately and fusing
+this branch, not for a thicker wire than 1.5 mm².
+
+Use **keyed** connectors — not generic bullets. During bring-up you will unplug and re-plug
+these many times, and a reversed steering tap means the position loop runs away from its
+setpoint instead of toward it.
+
+## 3.4 Wire the E-stop and MUX first
+
+Build the authority chain before anything can be commanded.
+
+**E-stop.** A latching mushroom-head contactor, hardwired in the **traction** power path —
+not a software command. It must work when the laptop and the Teensy have both hung. It does
+two things at once:
+
+1. cuts traction power, and
+2. drops the MUX coil, reverting authority to STOCK.
+
+> [!IMPORTANT]
+> **The contactor coil runs off the LOGIC battery, not the traction pack**
+>
+> The obvious choice is the traction pack — the thing the contactor is cutting. **It is the wrong
+> one, and the reason is brownout.** Under a stall the pack sags; if the coil hangs off it, the sag
+> drops the contactor, which cuts traction, which **removes the load and restores the voltage**,
+> which re-closes it. **That is a chatter loop, and it is worst exactly when the vehicle is in
+> trouble** — which is also when [§5 brownout](../design/safety.md#5-power-rail-isolation-and-brownout-protection)
+> is already watching.
+>
+> The logic battery does not sag with motor load, so the contactor holds or drops cleanly.
+>
+> **State the cost rather than hide it: with no logic battery the vehicle is dead, not a stock
+> toy.** The contactor is upstream of the relay MUX, so an unpowered coil means no traction at all
+> even though the MUX has correctly fallen back to STOCK. For a vehicle thirteen students handle
+> that reads as a feature — **it cannot be driven with the DBW system unpowered.** Returning it to
+> factory condition means unbolting the contactor, which is one connector and is already what
+> [§2.8](02-mechanical.md#28-confirm-reversibility) describes.
+
+> [!WARNING]
+> **Put the button's two NC contacts on DIFFERENT contact blocks — one each**
+>
+> The `MRE-RR2R` ships as a head plus **loose stacked contact blocks**, so which contact sits on
+> which block is **your assembly decision, not the vendor's.** Confirmed on arrival 2026-10-20.
+>
+> The two tasks above are carried by the two NC contacts. **Put both on the same block and a single
+> loose terminal screw, or one cracked block, takes out both at once** — a common-cause failure in
+> the one device whose whole job is not to have one. Split across blocks, a block failure still
+> leaves one function intact.
+>
+> Label each block's terminals on the body in permanent marker as you assemble. You will be wiring
+> this weeks later, and a guess here is not a guess you find out about on the bench.
+
+**Relay MUX — four 5-pin SPDT relays per vehicle, not two DPDT.** Two poles per motor circuit × two motor circuits. *(The design was written as "two DPDT"; [#7](../order-log.md) bought twelve 5-pin SPDT for three vehicles, which is the same function in the parts that are actually on the shelf. The count is what somebody wires, so the count is what this page states.)*
+
+- **NC (normally closed) contacts** → stock controller drives the motors. This is the state
+  when the coil is de-energized, which is the **default**.
+- **NO (normally open) contacts** → the motor driver drives the motors. Coil energized = DBW mode.
+- **Flyback diode across every coil**, oriented correctly. A relay coil without a flyback
+  diode will eventually kill the transistor driving it, and that failure can leave the MUX
+  in an indeterminate state.
+- Drive the coils from the **logic** rail through a logic-level MOSFET/transistor, so any
+  logic-rail collapse drops the coil.
+
+> [!NOTE]
+> **Default de-energized = STOCK is the whole safety story**
+>
+> Every failure direction leads back to the factory-controlled vehicle: E-stop, logic
+> brownout, a pulled connector, a dead Teensy. If you wire the relays inverted — energize for
+> STOCK — you invert the entire failsafe analysis in
+> [safety.md](../design/safety.md). Check this twice.
+
+## 3.5 Signal wiring
+
+The motor driver runs in **independent R/C (PWM) mode**. Both signal lines come from the Teensy,
+and **both pass through the hardware RC signal MUX** on the way
+([dbw.md §4](../design/dbw.md#4-adr-sabertooth-control-mode-independent-rc-pwm-teensy-as-both-masters)).
+Set the DIP switches for R/C mode before wiring. **The switch map differs between boards** —
+the configuration for the board actually purchased is recorded with it in the
+[Order Log](../order-log.md), including which switch enables the signal-loss stop. Set it from
+there and from the board's own manual, not from another board's table.
+
+| Driver input | Normal source | Override source | Motor output |
+|---|---|---|---|
+| S1 | Teensy PWM (via MUX) | RC receiver (via MUX) | M1 — steering gearmotor |
+| S2 | Teensy PWM (via MUX) | RC receiver (via MUX) | M2 — drive motors, paralleled |
+
+> [!NOTE]
+> **Why not packetized serial?**
+>
+> Single-master packetized serial was briefly adopted — it gives exact, high-rate commands
+> and would close the actuation-rate question outright. It was **reverted** because every
+> available RC signal multiplexer switches *servo pulses*, and none can select between a
+> serial stream and RC PWM. Packetized serial and the RC signal MUX are mutually exclusive,
+> and the MUX is the condition D3 was adopted on. See
+> [dbw.md §4](../design/dbw.md#4-adr-sabertooth-control-mode-independent-rc-pwm-teensy-as-both-masters).
+>
+> The consolation: in R/C mode the driver's **signal-loss timeout is inherent** — motors
+> stop when pulses stop, with nothing to configure.
+
+**Signal connections to make:**
+
+| From | To | Notes |
+|---|---|---|
+| Teensy PWM out ×2 | RC signal MUX **master** inputs | Servo-style pulses — steering and throttle |
+| Absolute angle sensor — **AS5600** | Teensy **I²C** (SDA/SCL) | **3.3 V from the Teensy's own pin, not from the logic rail** — the logic rail is 5 V and the AS5600 is a 3.3 V part. Address is fixed at `0x36`, which is fine because the drive side went to Hall latches, leaving one per bus |
+| Drive encoder A/B — **2 × DRV5013 Hall latch** | Teensy **hardware quadrature decoder** pins | Not software interrupts — the Teensy has 4 dedicated QDC channels. **The latches are OPEN-DRAIN: each output needs a pull-up to 3.3 V.** Without them the decoder sees a line that never rises, which looks exactly like a dead sensor |
+| ~~Steering motor encoder A/B~~ | — | **There is none.** The stock steering gearmotor has no shaft encoder ([dbw.md §2.1](../design/dbw.md#21-actuator)), so the auxiliary incremental channel ADR B specifies does not exist on this vehicle and stall detection moves to the absolute sensor |
+| RC receiver **RC serial (i-BUS)** | Teensy hardware serial RX | Layer A override (closed-loop). **The Teensy 4.1 is NOT 5 V tolerant — meter the i-BUS idle level before it touches a serial pin.** The receiver runs on 5 V; if its signal swings to 5 V it needs a divider or a level shifter. One wire, one meter, one minute, and the alternative is a dead pin on a board that is soldered in |
+| RC receiver **MUX channel** | Hardware RC signal MUX select | Layer B override — see below |
+| RC receiver PWM out ×2 | RC signal MUX **slave** inputs | Emergency path |
+| Signal MUX outputs ×2 | Motor driver **S1** and **S2** | Whichever source the MUX selects |
+| Teensy **USB** | Laptop | micro-ROS — carries **command *and* feedback** |
+
+> [!CAUTION]
+> **Give the Teensy USB a direct laptop port, not a hub**
+>
+> This single link carries the steering setpoint as well as the feedback. A dropout removes
+> the setpoint and drops the vehicle to `ESTOP`
+> ([failsafe row 2](../design/safety.md#2-failsafe-matrix)). That is the safe behavior, but a
+> flaky cable or a marginal hub becomes a vehicle that stops repeatedly. Use a good cable and
+> a direct port, and log 30 minutes of session stability at
+> [bring-up Stage 0](../design/safety.md#6-bring-up-protocol-staged-wheels-off-first).
+
+### 3.5.1 Hardware RC signal MUX — wire this, it is not optional
+
+> [!CAUTION]
+> **This is the condition on which the architecture was adopted**
+>
+> D3 concentrates the steering loop, throttle, override, and arming on one MCU. The
+> justification for accepting that is that override is a **wiring property**, not a firmware
+> property ([safety.md §1.2](../design/safety.md#12-live-override-inside-dbw-mode-two-layers)).
+> A build without this MUX has no independent override and does not match the safety analysis
+> the design was approved against.
+
+The MUX sits **between the Teensy and the motor driver**, selecting which source reaches the
+motor driver:
+
+```
+Teensy output ──▶ MUX input A ─┐
+                               ├──▶ MUX output ──▶ Motor driver
+RC receiver   ──▶ MUX input B ─┘
+                     ▲
+RC channel ──────────┘  (select: A = normal, B = emergency)
+```
+
+- Power the MUX from the **logic rail**, so it survives an E-stop and a traction brownout.
+- Choose the **failsafe direction deliberately**: on RC signal loss the MUX should fall back to
+  a defined state, and you must know which. Set the receiver's failsafe values before wiring.
+- Verify at [Stage 2](../design/safety.md#6-bring-up-protocol-staged-wheels-off-first) **with
+  the Teensy deliberately halted** — held in reset or unplugged. A safety claim you have not
+  tested with the component dead is not a safety claim.
+
+> [!CAUTION]
+> **Star-ground at the motor driver**
+>
+> Tie the signal grounds of the Teensy, the RC receiver, the signal MUX, and the motor driver
+> to a **single** point at the motor driver. This is
+> [FMEA row 5](../design/safety.md#7-fmea-lightweight) — a ground loop between logic and a
+> motor power stage produces erratic motor commands that are extremely hard to diagnose later,
+> because they look like a firmware bug.
+
+## 3.6 Continuity and isolation checks — before any power
+
+Battery **disconnected**, multimeter in continuity mode.
+
+- [ ] No continuity between traction rail and logic rail anywhere except the intended DC-DC input
+- [ ] No continuity between driver M1 and M2 outputs
+- [ ] MUX NC contacts connect stock ECU → motors with the coil de-energized
+- [ ] MUX NO contacts connect the motor driver → motors only with the coil energized
+- [ ] E-stop, when latched in, opens the traction path **and** the coil circuit
+- [ ] Every flyback diode is present and correctly oriented (diode-test across each coil)
+- [ ] Signal grounds meet at exactly one point
+- [ ] All three taps are keyed and cannot be plugged in reversed
+- [ ] Every fuse holder is populated with the value from §3.2
+
+## 3.7 Relay-MUX bench test procedure
+
+Perform this on a **bench supply with a current limit**, with the motor outputs connected to
+either nothing or a dummy load — **not** to the vehicle's motors, and with the vehicle
+wheels off the ground regardless.
+
+1. **Cold state.** Apply logic power only. Confirm with a meter that the MUX contacts are in
+   the **STOCK** position. Nothing energized the coil, so nothing should have moved.
+2. **Deliberate mode switch.** Energize the coil. Confirm contacts transfer to the DBW
+   position, and that they transfer back when de-energized.
+3. **Logic-loss revert.** With the coil energized, cut the logic rail. Confirm the coil drops
+   and the contacts return to STOCK. This is [failsafe matrix row 4](../design/safety.md#2-failsafe-matrix).
+4. **E-stop revert.** With the coil energized, press the E-stop. Confirm both traction power
+   is cut **and** the coil drops to STOCK. This is
+   [failsafe matrix row 5](../design/safety.md#2-failsafe-matrix).
+5. **Latch behavior.** Confirm the E-stop stays latched — nothing re-energizes until it is
+   manually reset.
+6. **Repeat 10×.** Relay contacts that work once are not the same as relay contacts that work
+   reliably. Watch for chatter or slow transfer.
+
+**Record sheet — MUX bench test**
+
+| Test | Expected | Observed | Pass |
+|---|---|---|---|
+| Power-up default state | STOCK | *(record)* | ☐ |
+| Coil energize → DBW | contacts transfer | *(record)* | ☐ |
+| Coil de-energize → STOCK | contacts return | *(record)* | ☐ |
+| Logic-rail loss with coil energized | reverts to STOCK | *(record)* | ☐ |
+| E-stop with coil energized | traction cut **and** STOCK | *(record)* | ☐ |
+| E-stop latches until manual reset | latched | *(record)* | ☐ |
+| 10× repeat, no chatter | consistent | *(record)* | ☐ |
+
+> [!NOTE]
+> **Relay welding is the one failure the MUX cannot self-protect against**
+>
+> [FMEA row 8](../design/safety.md#7-fmea-lightweight) rates a welded-closed MUX relay as
+> severity 5 — you cannot revert to STOCK, and DBW is stuck live. The mitigation is that
+> the **E-stop cuts traction power independently of the MUX**, so it remains authoritative
+> even then. This is why the E-stop must be in the power path and not merely commanding the
+> coil. Use an adequately rated contactor and check the contacts during every bring-up.
+
+## 3.8 First power-on of the traction rail
+
+Only after §3.6 and §3.7 pass.
+
+1. Wheels off the ground, vehicle on stands.
+2. Connect the pack. Do **not** energize the MUX coil — the vehicle should be in STOCK mode.
+3. Confirm the stock parent remote still drives the vehicle normally. If it does not, your
+   taps are wrong, and you have learned that before involving the motor driver.
+4. Confirm the logic rail is up and stable, and that the Teensy powers on and enumerates over USB.
+5. Measure the logic rail while someone forces a stock steering stall. **The logic rail must
+   not sag.** If it does, your isolation is inadequate — add hold-up capacitance before
+   continuing.
+
+**Record sheet — rail measurements**
+
+| Measurement | Value |
+|---|---|
+| Traction rail, at rest | *(measure during bring-up)* V |
+| Traction rail, under drive-motor stall | *(measure during bring-up)* V |
+| Logic rail, at rest | *(measure during bring-up)* V |
+| Logic rail, during traction stall | *(measure during bring-up)* V |
+| Logic-rail sag under stall | *(measure during bring-up)* V — target: negligible |
+| Undervoltage monitor trip point | *(record setting)* V |
+
+## 3.9 Gate to step 4
+
+- [ ] Two-rail split built; steering gearmotor confirmed on the **traction** rail
+- [ ] Fuse table complete with measured values; every holder populated
+- [ ] Paralleled drive-motor stall current measured and confirmed < 32 A/channel
+- [ ] Three keyed taps installed; no stock wire cut
+- [ ] E-stop hardwired in the traction path, latching, drops the MUX coil
+- [ ] MUX defaults to STOCK de-energized; verified 10× without chatter
+- [ ] All flyback diodes present and correctly oriented
+- [ ] Signal grounds star-tied at the motor driver
+- [ ] Continuity/isolation checklist (§3.6) passes
+- [ ] Stock parent remote still drives the vehicle through the taps
+- [ ] Logic rail does not sag under traction stall
+- [ ] **Logic rail is its own battery**, not tapped from the traction pack (§3.1)
+- [ ] Motor driver DIP switches set for **independent R/C (PWM) mode**, per the
+      [Order Log](../order-log.md) entry for the board fitted
+- [ ] **Hardware RC signal MUX installed and powered from the logic rail** (§3.5.1) — its
+      Stage 2 test with the Teensy halted is the condition D3 was adopted on
+- [ ] RC receiver failsafe values set, and the MUX's failsafe direction known and written down
+- [ ] Teensy USB on a **direct laptop port**, not a hub
+
+---
+
+**Previous:** [2. Vehicle prep & mechanical](02-mechanical.md) · **Next:** [4. Firmware bring-up](04-firmware.md)

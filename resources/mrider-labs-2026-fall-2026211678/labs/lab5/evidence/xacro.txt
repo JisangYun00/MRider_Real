@@ -1,0 +1,47 @@
+$ xacro src/mitt_description/urdf/mitt.urdf.xacro > /tmp/mitt.urdf
+$ wc -l /tmp/mitt.urdf src/mitt_description/urdf/*.xacro
+  652 /tmp/mitt.urdf
+   45 src/mitt_description/urdf/inertial_macros.xacro
+  256 src/mitt_description/urdf/mitt_base.xacro
+  103 src/mitt_description/urdf/mitt_ros2_control.xacro
+  195 src/mitt_description/urdf/mitt_sensors.xacro
+   24 src/mitt_description/urdf/mitt.urdf.xacro
+ 1275 total
+
+$ grep -n "0.63" /tmp/mitt.urdf   # what the lab says to do
+33:    <color rgba="0.62 0.63 0.66 1.0"/>
+232:    <origin rpy="0 0 0" xyz="0.63 0.23 0.09"/>
+307:    <origin rpy="0 0 0" xyz="0.63 -0.23 0.09"/>
+
+$ grep -n "wheelbase" src/mitt_description/urdf/*.xacro
+src/mitt_description/urdf/mitt_base.xacro:24:  <xacro:property name="wheelbase"      value="${d['wheelbase']}"/>
+src/mitt_description/urdf/mitt_base.xacro:39:  <xacro:property name="body_cx" value="${wheelbase/2}"/>
+src/mitt_description/urdf/mitt_base.xacro:132:    <origin xyz="${wheelbase*0.45} 0 ${plate_z}" rpy="0 0 0"/>
+src/mitt_description/urdf/mitt_base.xacro:209:      <origin xyz="${wheelbase} ${reflect*track/2} ${wheel_r}" rpy="0 0 0"/>
+src/mitt_description/urdf/mitt_sensors.xacro:21:  <xacro:property name="wb"          value="${ds['wheelbase']}"/>
+src/mitt_description/urdf/mitt_sensors.xacro:58:    <origin xyz="${wb*0.45} 0 ${mast_base_z}" rpy="0 0 0"/>
+src/mitt_description/urdf/mitt_sensors.xacro:183:    <origin xyz="${wb*0.35} 0 ${wheel_rr + 0.06}" rpy="0 0 0"/>
+
+$ grep -n "0.315\|0.63 \|0.2835\|0.2205" /tmp/mitt.urdf   # 0.63, 0.63/2, 0.63*0.45, 0.63*0.35
+83:    <origin rpy="0 0 0" xyz="0.315 0 0.29499999999999993"/>
+106:    <origin rpy="0 0 0" xyz="0.28350000000000003 0 0.4425"/>
+232:    <origin rpy="0 0 0" xyz="0.63 0.23 0.09"/>
+307:    <origin rpy="0 0 0" xyz="0.63 -0.23 0.09"/>
+444:    <origin rpy="0 0 0" xyz="0.28350000000000003 0 0.4425"/>
+581:    <origin rpy="0 0 0" xyz="0.22049999999999997 0 0.15"/>
+
+# Every link position in base_link frame, wheelbase 0.63 -> 0.75 (yaml edited, xacro expanded, yaml restored)
+$ python3 labs/lab5/linkpos.py /tmp/mitt.urdf /tmp/mitt075.urdf
+camera_link                x: 0.3035 -> 0.3575   moved +5.4 cm
+camera_optical_link        x: 0.3035 -> 0.3575   moved +5.4 cm
+chassis_link               x: 0.3150 -> 0.3750   moved +6.0 cm
+equipment_plate_link       x: 0.2835 -> 0.3375   moved +5.4 cm
+front_left_steer_link      x: 0.6300 -> 0.7500   moved +12.0 cm
+front_left_wheel_link      x: 0.6300 -> 0.7500   moved +12.0 cm
+front_right_steer_link     x: 0.6300 -> 0.7500   moved +12.0 cm
+front_right_wheel_link     x: 0.6300 -> 0.7500   moved +12.0 cm
+imu_link                   x: 0.2205 -> 0.2625   moved +4.2 cm
+laser_link                 x: 0.2835 -> 0.3375   moved +5.4 cm
+mast_link                  x: 0.2835 -> 0.3375   moved +5.4 cm
+rear_left_wheel_link       x: 0.0000 -> 0.0000   moved +0.0 cm
+rear_right_wheel_link      x: 0.0000 -> 0.0000   moved +0.0 cm

@@ -1,0 +1,319 @@
+#!/usr/bin/env bash
+#
+# check_docs.sh - everything that must pass before pushing documentation.
+#
+#     bash scripts/check_docs.sh
+#
+# Push is publish: the site deploys to jrkwon.github.io/mrider automatically on
+# push to main, and during term 13 students are reading it. Run this first.
+#
+# The name is now narrower than the job - checks 5 and 7 are not documentation -
+# but it is what everyone types, so it stays.
+#
+# Thirteen checks. Each one exists because this repository has already shipped the
+# defect it catches, or is one cohort away from it:
+#
+#   1. mkdocs build --strict   - broken file links, bad nav entries, config errors
+#   2. portable Markdown       - MkDocs-only `!!!` blocks, which render as a
+#                                literal marker in any generic viewer
+#   3. slide freshness         - committed PDFs older than their sources
+#   4. check_anchors.py        - broken *heading* anchors, which --strict logs at
+#                                INFO and then exits 0 on. See that file for the
+#                                three times this repository has shipped one.
+#   5. lab_report selftest     - the automatic grading rules, pinned to known
+#                                good and bad submissions
+#   6. org/term agreement      - docs naming a student repository the tooling
+#                                does not build, after a term rollover
+#   7. package install dirs    - a package installing a directory that is empty,
+#                                therefore untracked, therefore absent from every
+#                                fresh clone
+#   8. translation figures     - an English document and its Korean translation
+#                                quoting different money to different audiences
+#   9. student identifiers     - a real 학번 reaching a published page. This site
+#                                is public; the roster and the marks files are
+#                                git-ignored precisely so they cannot
+# 10. order log parses        - the procurement tables still readable by the
+#                                script that totals them
+# 11. purchase request adds up - an approved total edited after the fact, which
+#                                would move the bar silently
+#  12. traction pack voltage   - a build page naming the pack voltage. ADR D-R
+#                                changed the class on 2026-08-08 and twelve files
+#                                kept the old number for seven weeks; one was a
+#                                bring-up check that would have failed the
+#                                correct vehicle. Build pages name the role
+#                                ("the traction pack"), exactly as
+#                                architecture.md already does; the number lives
+#                                in vehicle.md, bom.md and the order log.
+#  13. request reconciles      - the purchase request's Amendments net
+#                                drifting away from what the order log
+#                                actually records. Check 11 only verifies
+#                                the request against itself, so on
+#                                2026-10-01 the two documents disagreed by
+#                                143,440 and nothing noticed.
+#
+# CI runs the same checks (.github/workflows/docs.yml), and because the
+# deploy job has `needs: build`, a failure here stops the publish rather than
+# putting a dead link in front of students.
+
+set -uo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO"
+
+if [ -t 1 ]; then
+    G=$'\033[32m'; R=$'\033[31m'; B=$'\033[1m'; N=$'\033[0m'
+else
+    G=""; R=""; B=""; N=""
+fi
+
+fail() { printf "\n%sFAILED%s  %s\n" "$R" "$N" "$1" >&2; exit 1; }
+
+# ros2_ws/setup_env.sh exports PYTHONNOUSERSITE=1 to keep ~/.local off the ROS
+# build path. mkdocs lives in ~/.local, so running this script from a
+# ROS-sourced shell otherwise dies with "No module named 'mkdocs'" - a
+# confusing failure that says nothing about the docs. Drop the variable for
+# this script only.
+unset PYTHONNOUSERSITE
+
+# mkdocs is sometimes only importable as a module, depending how it was installed.
+if command -v mkdocs >/dev/null 2>&1; then
+    MKDOCS=(mkdocs)
+elif python3 -c "import mkdocs" >/dev/null 2>&1; then
+    MKDOCS=(python3 -m mkdocs)
+else
+    fail "mkdocs not found. pip install -r requirements-docs.txt"
+fi
+
+printf "%s1. mkdocs build --strict%s\n" "$B" "$N"
+BUILD_LOG="$(mktemp)"
+trap 'rm -f "$BUILD_LOG"' EXIT
+
+if ! "${MKDOCS[@]}" build --strict > "$BUILD_LOG" 2>&1; then
+    grep -viE "^\s*$|Material for MkDocs team|git-revision-date" "$BUILD_LOG" >&2 || cat "$BUILD_LOG" >&2
+    fail "mkdocs build --strict"
+fi
+
+# The git-revision plugin warns on every uncommitted page. That is expected
+# while writing and says nothing about correctness, so it is filtered out -
+# but anything else that reached WARNING is worth seeing.
+OTHER="$(grep -i "warning" "$BUILD_LOG" | grep -viE "git-revision-date|Material for MkDocs team" || true)"
+if [ -n "$OTHER" ]; then
+    printf "   build warnings:\n%s\n" "$OTHER"
+fi
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s2. portable Markdown%s\n" "$B" "$N"
+# The source uses GitHub alert syntax so it reads correctly outside the site
+# (hooks/github_alerts.py converts it back for Material). A `!!!` or `???` block
+# would render as a literal marker over a code block in any generic viewer -
+# which is the exact defect this convention exists to prevent.
+BADSYNTAX="$(grep -rnE '^[[:space:]]*(!!!|\?\?\?)[[:space:]]' docs/ --include='*.md' || true)"
+if [ -n "$BADSYNTAX" ]; then
+    printf "   MkDocs-only admonition syntax found:\n%s\n" "$BADSYNTAX" >&2
+    printf "   Use GitHub alerts instead:  > [!NOTE]\\n> **Title**\\n>\\n> body\n" >&2
+    printf "   Types: NOTE TIP IMPORTANT WARNING CAUTION  (see hooks/github_alerts.py)\n" >&2
+    fail "non-portable Markdown in docs/"
+fi
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s3. slide decks up to date%s\n" "$B" "$N"
+# The site publishes docs/course/slides/*.pdf, but nothing rebuilds them: they
+# are committed artifacts of course/slides/*.md. Edit a deck source, forget
+# course/build.sh, and the site serves the old slides indefinitely. That is not
+# hypothetical - on 2026-09-11 the published W9 deck read "Merge 1 is 11/16"
+# while every other document said 11/23, because a schedule-wide date shift
+# updated the sources and only some PDFs were rebuilt. The Markdown pages
+# deployed correctly, so nothing else noticed.
+#
+# Compared by COMMIT TIME, not file mtime: a fresh clone gives every file the
+# checkout time, so an mtime test would fire at random in CI.
+STALE=""
+for src in course/slides/*.md; do
+    [ -e "$src" ] || continue
+    deck="$(basename "$src" .md)"
+    pdf="docs/course/slides/${deck}.pdf"
+    if [ ! -e "$pdf" ]; then
+        STALE="${STALE} ${deck}"
+        continue
+    fi
+    src_t="$(git log -1 --format=%ct -- "$src" 2>/dev/null)"
+    pdf_t="$(git log -1 --format=%ct -- "$pdf" 2>/dev/null)"
+    # Uncommitted working-tree edits are newer than anything committed. This
+    # has to apply to BOTH sides: after a rebuild the PDF is modified but not
+    # yet committed, and judging it by its old commit time would report it
+    # stale forever.
+    NOW="$(date +%s)"
+    if ! git diff --quiet -- "$src" 2>/dev/null; then src_t="$NOW"; fi
+    if ! git diff --quiet -- "$pdf" 2>/dev/null; then pdf_t="$NOW"; fi
+    if [ -n "$src_t" ] && [ -n "$pdf_t" ] && [ "$src_t" -gt "$pdf_t" ]; then
+        STALE="${STALE} ${deck}"
+    fi
+done
+if [ -n "$STALE" ]; then
+    printf "   published slides are older than their sources:%s\n" "$STALE" >&2
+    printf "   Rebuild:  bash course/build.sh%s\n" "$STALE" >&2
+    fail "published slides do not match their sources"
+fi
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s4. anchors%s\n" "$B" "$N"
+python3 scripts/check_anchors.py site || fail "broken anchors (see above)"
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s5. lab submission rules%s\n" "$B" "$N"
+# scripts/lab_report.py decides part of a grade automatically - whether a
+# submission's numbers contradict the lab it came from. A rule that quietly
+# stops firing is invisible: every submission passes and nobody is told why.
+# The selftest pins each rule to a known-good and a known-bad case.
+python3 scripts/lab_report.py selftest || fail "lab_report selftest (see above)"
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s6. course org and term agree with the tooling%s\n" "$B" "$N"
+# COURSE_ORG and COURSE_TERM in lab_report.py decide where a student's repository
+# actually is; submission.md tells them where to look. Next September someone
+# changes the constant for the new cohort, and three lines of documentation keep
+# quietly naming last year's repository - which exists, is private, and that
+# student cannot see. Nothing else would notice.
+ORG_TERM="$(python3 -c "
+import sys; sys.path.insert(0, 'scripts')
+import lab_report as L
+print(L.COURSE_ORG, L.COURSE_TERM)
+")"
+CUR_ORG="${ORG_TERM% *}"; CUR_TERM="${ORG_TERM#* }"
+STALE_REFS="$(grep -rnoE '[a-z0-9-]+/mrider-labs-[0-9]{4}-[a-z]+' docs/ --include='*.md' \
+              | grep -v "${CUR_ORG}/mrider-labs-${CUR_TERM}" || true)"
+if [ -n "$STALE_REFS" ]; then
+    printf "   docs name a repository the tooling does not build:\n%s\n" "$STALE_REFS" >&2
+    printf "   lab_report.py says  %s/mrider-labs-%s-<student-id>\n" "$CUR_ORG" "$CUR_TERM" >&2
+    fail "course org/term drift between docs and scripts/lab_report.py"
+fi
+printf "   %sok%s  (%s/mrider-labs-%s-<student-id>)\n\n" "$G" "$N" "$CUR_ORG" "$CUR_TERM"
+
+printf "%s7. package install directories%s\n" "$B" "$N"
+# On the first day students cloned this repository, a fresh clone could not
+# build: three packages installed a `launch` directory that had never held a
+# file. Git does not track empty directories, so the folders existed for
+# whoever created them and for nobody else - invisible to everyone who already
+# had a working build, and breaking every new clone at once.
+python3 scripts/check_packages.py || fail "a package installs a directory a fresh clone lacks"
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s8. translated documents agree%s\n" "$B" "$N"
+# The purchase request exists in two languages because two audiences read it.
+# Prose may diverge; the figures may not - a price corrected in one language
+# and not the other means the lab and the purchasing office are working from
+# different totals, and nobody finds out until an approval is questioned.
+python3 scripts/check_translations.py || fail "translated documents quote different figures"
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s9. no student identifiers in docs%s\n" "$B" "$N"
+# course/roster-*.txt and course/scores-*.tsv are git-ignored because this site
+# is public. That protects the files, not the IDs - a student number pasted into
+# a worked example on a documentation page is published just as surely, and
+# nothing else would notice. Worked examples must use fabricated IDs.
+#
+# Skipped when no roster is present, which is the case in CI and in any fresh
+# clone. This check runs where the data actually is: the instructor's machine,
+# before the push.
+LEAKED=""
+for roster in course/roster-*.txt; do
+    [ -e "$roster" ] || continue
+    while read -r uniq _rest || [ -n "$uniq" ]; do
+        case "$uniq" in \#*|"") continue;; esac
+        HITS="$(grep -rl -- "$uniq" docs/ --include='*.md' 2>/dev/null || true)"
+        [ -n "$HITS" ] && LEAKED="${LEAKED}  ${uniq} appears in: $(echo $HITS)\n"
+    done < "$roster"
+done
+if [ -n "$LEAKED" ]; then
+    printf "   real student identifiers on published pages:\n" >&2
+    printf "%b" "$LEAKED" >&2
+    printf "   Use fabricated IDs in worked examples - this site is public.\n" >&2
+    fail "student identifier in docs/"
+fi
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s10. order log parses%s\n" "$B" "$N"
+# The procurement tables are edited by hand and read by a script. Reformat a
+# table - or let an editor prettify it - and the parser silently finds fewer
+# line items, under-reporting the spend against an approved budget. Better to
+# fail here than to trust a total that quietly dropped a row.
+python3 scripts/order_status.py >/dev/null || fail "scripts/order_status.py cannot read docs/order-log.md"
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s11. purchase request still adds up%s\n" "$B" "$N"
+# order_status.py READS the approved total out of the purchase request, so an
+# edit there moves the bar the order log is measured against and nothing would
+# notice - the log would keep reporting "under approved" against a figure
+# nobody approved. The request is checked against itself: subtotals x 3 must
+# equal the stated total.
+if python3 scripts/order_status.py 2>&1 | grep -q "does not add up"; then
+    python3 scripts/order_status.py 2>&1 | grep -A1 "does not add up" >&2
+    fail "the purchase request's own arithmetic is inconsistent"
+fi
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s12. build pages do not name the traction voltage%s\n" "$B" "$N"
+# The durable half of the ADR D-R cleanup. A build page that states the pack
+# voltage has to be found and edited every time the chassis class changes, and
+# in 2026-08 it was not: four pages still said 24 V seven weeks later, one of
+# them a bring-up check reading "Battery is genuinely 24 V - the whole power
+# tree assumes it", which would have failed the vehicle that was actually
+# bought.
+#
+# The convention instead: build pages name the ROLE ("the traction pack", "the
+# traction rail"), which architecture.md already does throughout - it contains
+# no voltage at all. The number is stated once, where a part is selected or a
+# check is performed: vehicle.md, bom.md, the order log, and 01-bom-sourcing.md.
+#
+# 01-bom-sourcing.md is exempt because it is the sourcing page: it quotes
+# component ratings (a 6-24 V driver input window, a 12 V contactor coil, DC
+# derating) where the number IS the content.
+VOLTS=""
+for f in $(find docs/build -name '*.md' ! -name '01-bom-sourcing.md' | sort); do
+    # 24 V under docs/build/ is always wrong now - the class is 12 V.
+    HIT="$(grep -nE '\b24 ?V\b' "$f" || true)"
+    [ -n "$HIT" ] && VOLTS="${VOLTS}  ${f}: superseded 24 V\n$(echo "$HIT" | sed 's/^/    /')\n"
+    # And no voltage literal on the same line as the traction pack or rail,
+    # whichever number it happens to be - that is the line that goes stale.
+    HIT="$(grep -nEi '(traction (pack|rail)|pack|battery pack)[^|]*\b[0-9]+ ?V\b|\b[0-9]+ ?V\b[^|]*traction (pack|rail)' "$f" || true)"
+    [ -n "$HIT" ] && VOLTS="${VOLTS}  ${f}: traction voltage named\n$(echo "$HIT" | sed 's/^/    /')\n"
+done
+if [ -n "$VOLTS" ]; then
+    printf "   build pages naming a traction-pack voltage:\n" >&2
+    printf "%b" "$VOLTS" >&2
+    printf "   Name the role - \"the traction pack\" - as architecture.md does.\n" >&2
+    printf "   The voltage belongs in vehicle.md, bom.md, and the order log.\n" >&2
+    fail "traction voltage named on a build page"
+fi
+printf "   %sok%s\n\n" "$G" "$N"
+
+printf "%s13. purchase request reconciles with the order log%s\n" "$B" "$N"
+# Check 11 verifies the request against ITSELF - subtotals x 3 equal the
+# stated total. It cannot see the order log, so the Amendments section can
+# drift away from what was actually bought and still "add up".
+#
+# It did. On 2026-10-01 the request projected 3,348,570 and the log
+# projected 3,513,310: three divergences had never been written down (an
+# item bought cheaper, an item bought dearer, and a 4th spare unit that the
+# "delta x 3" column cannot express). Every one of them was a real purchase.
+#
+# The two documents are allowed to be structured differently. They are not
+# allowed to project different totals.
+LOG_PROJ="$(python3 scripts/order_status.py 2>/dev/null | awk '/projected total/{print $NF}')"
+REQ_PROJ="$(grep -oE 'Projected total ₩[0-9,]+' docs/purchase-request-2026-fall.md | head -1 | grep -oE '[0-9,]+')"
+if [ -z "$LOG_PROJ" ] || [ -z "$REQ_PROJ" ]; then
+    printf "   could not read one of the two projections\n" >&2
+    printf "     order log: '%s'   request: '%s'\n" "$LOG_PROJ" "$REQ_PROJ" >&2
+    fail "cannot reconcile the purchase request with the order log"
+fi
+if [ "$LOG_PROJ" != "$REQ_PROJ" ]; then
+    printf "   the two documents project different totals:\n" >&2
+    printf "     docs/order-log.md            %s  (computed from actual rows)\n" "$LOG_PROJ" >&2
+    printf "     purchase-request-2026-fall   %s  (approved + Amendments net)\n" "$REQ_PROJ" >&2
+    printf "   A divergence was bought and never written into Amendments.\n" >&2
+    printf "   Find it, add the row, and update the net AND both languages.\n" >&2
+    fail "purchase request does not reconcile with the order log"
+fi
+printf "   %sok%s  (both project ₩%s)\n\n" "$G" "$N" "$LOG_PROJ"
+
+printf "%sDocs are publishable.%s\n" "$G" "$N"

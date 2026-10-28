@@ -1,0 +1,23 @@
+# Each run: fresh sim, slam.launch.py, Lab 2 square_driver for 110 s (2 squares), map_saver.
+# base_link -> laser_link as seen by TF during each run:
+map_good2 base_link->laser_link - Translation: [0.284, 0.000, 0.590]
+map_good base_link->laser_link - Translation: [0.284, 0.000, 0.590]
+map_lab_edit base_link->laser_link - Translation: [0.334, 0.000, 0.590]
+map_mismatch_20cm base_link->laser_link - Translation: [0.484, 0.000, 0.590]
+map_mismatch base_link->laser_link - Translation: [0.334, 0.000, 0.590]
+
+$ python3 labs/lab5/map_diff.py map_good.pgm map_good2.pgm
+shift (+0,+0) cells; wall cells: first 2571, second 2435 (-5.3%); in both 2177, only first 394, only second 258; overlap 84.7% of first
+$ python3 labs/lab5/map_diff.py map_good.pgm map_lab_edit.pgm
+shift (+0,+0) cells; wall cells: first 2571, second 2508 (-2.5%); in both 2252, only first 319, only second 256; overlap 87.6% of first
+$ python3 labs/lab5/map_diff.py map_good.pgm map_mismatch.pgm
+shift (+0,+0) cells; wall cells: first 2571, second 2816 (+9.5%); in both 2340, only first 231, only second 476; overlap 91.0% of first
+$ python3 labs/lab5/map_diff.py map_good.pgm map_mismatch_20cm.pgm
+shift (+0,+0) cells; wall cells: first 2571, second 2443 (-5.0%); in both 2201, only first 370, only second 242; overlap 85.6% of first
+
+$ python3 labs/lab5/map_diff.py map_good2.pgm map_lab_edit.pgm
+shift (+0,+0) cells; wall cells: first 2435, second 2508 (+3.0%); in both 2145, only first 290, only second 363; overlap 88.1% of first
+$ python3 labs/lab5/map_diff.py map_good2.pgm map_mismatch.pgm
+shift (+0,+0) cells; wall cells: first 2435, second 2816 (+15.6%); in both 2134, only first 301, only second 682; overlap 87.6% of first
+$ python3 labs/lab5/map_diff.py map_good2.pgm map_mismatch_20cm.pgm
+shift (+0,+0) cells; wall cells: first 2435, second 2443 (+0.3%); in both 2070, only first 365, only second 373; overlap 85.0% of first

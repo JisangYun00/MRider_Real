@@ -1,0 +1,21 @@
+# wheelbase: 0.75 in mitt_dimensions.yaml (URDF); controller param: Double value is: 0.63
+[INFO] [1791636267.682324642] [radius_meter]: radius_meter: v=0.5 omegas=[1.0] 30.0 s each
+[INFO] [1791636297.728116245] [radius_meter]: case w=1.00: start t=31.28 s, 3001 odom samples in 30.0 s
+commanded w=1.00 rad/s -> v/w= 0.50 m   MEASURED radius= 1.49 m   (2001 samples)
+
+commanded v=0.50 w=1.00 for 30 s (sim time)
+odometry 100 Hz          R=1.491 m  centre from base_link: forward=-0.000 m left=+1.491 m  (2000 samples)
+odometry  10 Hz          R=1.491 m  centre from base_link: forward=-0.000 m left=+1.491 m  (200 samples)
+odometry   1 Hz          R=1.491 m  centre from base_link: forward=-0.000 m left=+1.491 m  (20 samples)
+ground truth (Gazebo)    R=1.653 m  centre from base_link: forward=+0.000 m left=+1.653 m  (1178 samples)
+
+# wheelbase: 0.75 in BOTH mitt_dimensions.yaml (URDF) and mitt_controllers.yaml; controller param: Double value is: 0.75
+[INFO] [1791636451.104667657] [radius_meter]: radius_meter: v=0.5 omegas=[1.0] 30.0 s each
+[INFO] [1791636481.118407318] [radius_meter]: case w=1.00: start t=14.70 s, 2999 odom samples in 30.0 s
+commanded w=1.00 rad/s -> v/w= 0.50 m   MEASURED radius= 1.79 m   (2000 samples)
+
+commanded v=0.50 w=1.00 for 30 s (sim time)
+odometry 100 Hz          R=1.786 m  centre from base_link: forward=+0.000 m left=+1.786 m  (2000 samples)
+odometry  10 Hz          R=1.786 m  centre from base_link: forward=+0.000 m left=+1.786 m  (200 samples)
+odometry   1 Hz          R=1.786 m  centre from base_link: forward=+0.000 m left=+1.786 m  (20 samples)
+ground truth (Gazebo)    R=1.974 m  centre from base_link: forward=+0.000 m left=+1.974 m  (1178 samples)

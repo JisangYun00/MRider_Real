@@ -1,0 +1,19 @@
+# on_cmd not yet checking self.enabled. /cmd_vel_raw at 3.0 m/s.
+$ ros2 service list | grep governor
+/governor/describe_parameters
+/governor/enable
+/governor/get_parameter_types
+/governor/get_parameters
+/governor/list_parameters
+/governor/set_parameters
+/governor/set_parameters_atomically
+$ ros2 service call /governor/enable std_srvs/srv/SetBool '{data: false}'
+requester: making request: std_srvs.srv.SetBool_Request(data=False)
+
+response:
+std_srvs.srv.SetBool_Response(success=True, message='governor DISABLED')
+
+# right after, the governor's output is still clamped:
+$ ros2 topic echo --once /cmd_vel_joy geometry_msgs/msg/Twist
+linear:
+  x: 0.5

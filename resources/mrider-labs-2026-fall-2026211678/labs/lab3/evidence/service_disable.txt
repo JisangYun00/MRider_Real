@@ -1,0 +1,30 @@
+# on_cmd now passes msg through unchanged when self.enabled is False.
+# governor restarted (enabled = True), /cmd_vel_raw at 3.0 m/s.
+$ ros2 service list | grep governor
+/governor/describe_parameters
+/governor/enable
+/governor/get_parameter_types
+/governor/get_parameters
+/governor/list_parameters
+/governor/set_parameters
+/governor/set_parameters_atomically
+$ ros2 service call /governor/enable std_srvs/srv/SetBool '{data: false}'
+requester: making request: std_srvs.srv.SetBool_Request(data=False)
+
+response:
+std_srvs.srv.SetBool_Response(success=True, message='governor DISABLED')
+
+# after the call
+$ ros2 topic echo --once /cmd_vel_raw geometry_msgs/msg/Twist
+linear:
+  x: 3.0
+$ ros2 topic echo --once /cmd_vel_joy geometry_msgs/msg/Twist
+linear:
+  x: 3.0
+$ ros2 topic echo /ackermann_steering_controller/odometry --field twist.twist.linear.x   (every 40th sample)
+2.9999999999563443
+2.9999999999563443
+2.9999999999563443
+2.9999999999563443
+2.9999999999563443
+2.9999999999563443

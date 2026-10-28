@@ -1,0 +1,8 @@
+.DS_Store
+.pi/
+node_modules/
+dist/
+
+# Course survey export: other students' names, student IDs and GitHub accounts.
+# Never re-publish it, even though it sits in the upstream repo.
+*Responses*.csv

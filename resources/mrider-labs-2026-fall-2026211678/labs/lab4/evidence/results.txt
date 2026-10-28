@@ -1,0 +1,7 @@
+[INFO] [1791632713.503077665] [radius_meter]: radius_meter: v=0.5 omegas=[0.3, 1.0, 2.0] 30.0 s each
+[INFO] [1791632743.570208078] [radius_meter]: case w=0.30: start t=183.67 s, 3002 odom samples in 30.0 s
+commanded w=0.30 rad/s -> v/w= 1.67 m   MEASURED radius= 1.71 m   (2002 samples)
+[INFO] [1791632773.701174894] [radius_meter]: case w=1.00: start t=213.70 s, 3000 odom samples in 30.0 s
+commanded w=1.00 rad/s -> v/w= 0.50 m   MEASURED radius= 1.49 m   (2000 samples)
+[INFO] [1791632803.761120341] [radius_meter]: case w=2.00: start t=243.70 s, 3000 odom samples in 30.0 s
+commanded w=2.00 rad/s -> v/w= 0.25 m   MEASURED radius= 1.49 m   (2000 samples)

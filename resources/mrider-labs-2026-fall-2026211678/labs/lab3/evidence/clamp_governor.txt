@@ -1,0 +1,28 @@
+# governor terminal, /cmd_vel_raw at 3.0 m/s (ros2 topic pub -r 10). Copied from the terminal;
+# first and last lines were cut off in the copy. max_speed set 0.5 -> 1.5 between 1791289980 and 1791289982.
+[WARN] [1791289964.002327483] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289966.002470970] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289968.102384013] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289970.202177688] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289972.202216105] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289974.202223195] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289976.202307917] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289978.202311898] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289980.202387318] [governor]: clamped 3.00 -> 0.50 m/s
+[WARN] [1791289982.302337364] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289984.402320936] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289986.402409963] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289988.502286348] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289990.602406883] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289992.702296290] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289994.802307924] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289996.902289634] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791289998.902330189] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290000.902428977] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290003.002250387] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290005.102205791] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290007.102242541] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290009.102272891] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290011.202198959] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290013.202226671] [governor]: clamped 3.00 -> 1.50 m/s
+[WARN] [1791290015.302207600] [governor]: clamped 3.00 -> 1.50 m/s
