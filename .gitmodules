@@ -1,0 +1,4 @@
+[submodule "resources/mrider"]
+	path = resources/mrider
+	url = https://github.com/jrkwon/mrider.git
+	branch = main

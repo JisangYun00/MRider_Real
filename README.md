@@ -3,8 +3,8 @@
 대호토이즈 **랜드로버 디펜더 12V 유아전동차**(#1058, 98 × 56 × 47 cm)를 MRider 방식의
 드라이브-바이-와이어 차량으로 개조하기 위한 작업 공간이다.
 
-- `sim-web/` — **브라우저에서 도는 시뮬레이터.** 조립 순서, 주행, 회로 결선도, 배치도
-- 원설계는 [jrkwon/mrider](https://github.com/jrkwon/mrider) (`resources/mrider/` 에 사본)
+- `src/tools/sim_web/` — **브라우저에서 도는 시뮬레이터.** 조립 순서, 주행, 회로 결선도, 배치도
+- 원설계는 [jrkwon/mrider](https://github.com/jrkwon/mrider) (`resources/mrider/` 에 git 서브모듈)
 
 ROS 2 · Gazebo · GPU 드라이버가 필요 없다. **macOS · Ubuntu · Windows 모두 Node.js 하나로 실행된다.**
 
@@ -37,11 +37,12 @@ node -v      # v18.x 이상이면 1-2로
 ### 1-2. 받아서 실행
 
 ```bash
-git clone <이 저장소 주소> MRider-Real
-cd MRider-Real/sim-web
-npm install        # 처음 한 번 (three.js, vite — 1분 이내)
-npm run dev
+git clone --recurse-submodules <이 저장소 주소> MRider-Real
+cd MRider-Real
+bringup/sim_web.sh   # 처음엔 npm install 까지 (three.js, vite — 1분 이내)
 ```
+
+아래 `npm` 명령은 모두 `src/tools/sim_web/` 에서 실행한다.
 
 터미널에 `Local: http://localhost:5173/` 이 뜨면 **Chrome 또는 Firefox로 그 주소를 연다.**
 끄려면 터미널에서 `Ctrl + C`.
@@ -49,7 +50,7 @@ npm run dev
 ### 1-3. 같은 네트워크의 다른 사람에게 보여주기
 
 ```bash
-npm run dev -- --host
+bringup/sim_web.sh --host
 ```
 
 `Network: http://192.168.x.x:5173/` 주소를 같은 와이파이의 다른 노트북·태블릿에서 연다.
@@ -57,7 +58,7 @@ npm run dev -- --host
 ### 1-4. 서버 없이 파일로 배포
 
 ```bash
-npm run build      # sim-web/dist/ 생성
+npm run build      # src/tools/sim_web/dist/ 생성
 npx vite preview   # dist 를 http://localhost:4173 으로 확인
 ```
 
@@ -117,7 +118,7 @@ LiDAR 스캔(빨간 점), 전방 카메라 화면(오른쪽 아래), 주행 궤�
 
 ## 3. 치수 고치기 (실측했을 때)
 
-**모든 숫자는 `sim-web/src/config.js` 한 파일에 있다.** 값마다 출처 표시가 붙어 있다:
+**모든 숫자는 `src/tools/sim_web/src/config.js` 한 파일에 있다.** 값마다 출처 표시가 붙어 있다:
 
 | 표시 | 뜻 |
 |---|---|
@@ -135,9 +136,13 @@ LiDAR 스캔(빨간 점), 전방 카메라 화면(오른쪽 아래), 주행 궤�
 
 ## 4. 폴더 구조
 
+지금 단계는 **시뮬레이션으로 가능성 검증**이다. ROS 2 · 펌웨어 폴더는 그 작업이 시작될 때 만든다 ([계획](docs/plan.md)).
+
 ```
 MRider-Real/
-├── sim-web/                 웹 시뮬레이터
+├── bringup/
+│   └── sim_web.sh           사용자 진입점. 웹 시뮬레이터를 띄우고 브라우저를 연다
+├── src/tools/sim_web/       웹 시뮬레이터 (three.js + vite)
 │   ├── src/config.js        ← 치수 · 부품 위치 (여기만 고치면 됨)
 │   ├── src/parts.js         부품 3D 모델 (Teensy, MDDS30, 릴레이 …)
 │   ├── src/vehicle.js       차체 · 하부 · 마스트
@@ -147,13 +152,17 @@ MRider-Real/
 │   ├── src/kinematics.js    자전거 모델 · 회전반경 · 전복 (테스트 있음)
 │   ├── src/main.js          화면 · 조작
 │   └── public/              제품 사진 · mrider 원본 회로도 SVG
-├── docs/screenshots/        README 화면 캡처
-├── images/                  실물 · 부품 · 하부 사진 (2026-10-28)
-├── manual/                  차량 설명서 (한국어 defender.pdf, 폴란드어 QLS-8626)
-└── resources/
-    ├── MRider_System_Architecture.pdf   초기 아키텍처 구상 (확정 아님)
-    ├── mrider/                          원설계 문서 · ROS 2 워크스페이스 (사본, git 이력 없음)
-    └── mrider-labs-2026-fall-2026211678/ 강의 랩 (사본, git 이력 없음)
+├── hardware/chassis/        샤시 규격 · 우리 차 도면 · 실측 기록
+├── docs/
+│   ├── plan.md              앞으로의 계획
+│   ├── screenshots/         README 화면 캡처
+│   ├── photos/              실물 · 부품 · 하부 사진 (2026-10-28)
+│   └── manuals/             차량 설명서 (한국어 defender.pdf, 폴란드어 QLS-8626)
+├── resources/               참고 자료 (실행에 쓰지 않음, 고치지 않음)
+│   ├── MRider_System_Architecture.pdf   초기 아키텍처 구상 (확정 아님)
+│   ├── mrider/                          원설계 문서 · ROS 2 워크스페이스 (서브모듈)
+│   └── mrider-labs-2026-fall-2026211678/ 강의 랩 (사본, git 이력 없음)
+└── output/                  (커밋하지 않음) 실행 결과
 ```
 
 ---
@@ -173,12 +182,12 @@ MRider-Real/
 
 ## 6. 아직 확인이 필요한 것
 
-- **구동 모터 개수** — 설명서는 RS-390 ×1 + RS-380 ×1, 구상 PDF는 "후륜 2개 병렬". 뒷바퀴 양쪽에 기어박스가 있는지 확인
-- **MOSFET** — 받은 봉투 라벨이 `IRFZ44N`. 설계는 `IRLZ44N`(3.3 V 로직 레벨). 몸체 각인 확인
-- **LiDAR** — 상자는 RPLIDAR **A2**(DFR0445), 주문기록은 A1M8. 3대 모두 확인
-- **노트북 실제 크기** — 깊이 235 mm 를 넘으면 마스트 기둥과 간섭
+- ~~**구동 모터 개수**~~ — 확인됨 2026-11-08: 뒷바퀴 양쪽에 1개씩, 2개 (`M1` 플러그 안에서 병렬). 설명서의 "390 ×1"이 틀림
+- **MOSFET** — 몸체 각인도 `IRFZ44N` (2026-11-08 확인). 설계는 `IRLZ44N`(3.3 V 로직 레벨) → **다시 사야 함**
+- ~~**LiDAR** 모델~~ — 확인됨 2026-11-08: RPLIDAR **A2**(DFR0445) 1대 (주문 기록의 수량 3은 팀 3개 몫)
+- **메인 컴퓨터** — ThinkPad 또는 Jetson AGX Orin, 미정. 노트북이면 깊이 235 mm 를 넘으면 마스트 기둥과 간섭, Orin 이면 전원을 따로 설계 (`hardware/chassis/README.md` §5)
 - 정지 상태 좌우 끝 조향각(앞바퀴 각각), 우측 회전 지름 재측정
-- 회로 탭의 `제안` 핀(2, 3, 7, 9, 14, 15)은 원설계 문서에 아직 없는 값
+- 회로 탭의 핀 2 · 3 · 15 · 21 은 upstream 신호 보드 그림 기준, `제안` · `구상` 핀(22, 23, 16 · 17)은 원설계에 없는 값 — IMU 는 upstream 이 노트북 직결로 설계
 
 ---
 
@@ -186,5 +195,7 @@ MRider-Real/
 
 - 이 저장소는 **비공개(private)로** 유지한다 — 제품 사진 · 설명서는 제조사 저작물이다.
 - `*Responses*.csv`(강의 설문: 다른 학생 이름 · 학번)는 `.gitignore` 로 제외돼 있다. 커밋하지 않는다.
-- `resources/mrider*` 는 git 이력 없이 들어 있다. 원래 이력은 작성자 컴퓨터의
+- `resources/mrider/` 는 jrkwon/mrider 의 `main` 을 따라가는 서브모듈이다.
+  최신으로 받기: `git submodule update --remote resources/mrider` 후 커밋.
+- `resources/mrider-labs-*` 는 git 이력 없이 들어 있다. 원래 이력은 작성자 컴퓨터의
   `MRider-Real-nested-git-backup/` 에 보관돼 있다.

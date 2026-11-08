@@ -6,3 +6,8 @@ dist/
 # Course survey export: other students' names, student IDs and GitHub accounts.
 # Never re-publish it, even though it sits in the upstream repo.
 *Responses*.csv
+
+
+# 실행 결과
+output/
+Thumbs.db
