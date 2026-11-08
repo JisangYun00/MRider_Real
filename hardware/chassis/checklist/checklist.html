@@ -43,6 +43,8 @@
   .tips li { margin-bottom: 1.2mm; }
   .cols2 { columns: 2; column-gap: 6mm; }
   .cols2 li { break-inside: avoid; }
+  .box.ok { background: #16a34a; border-color: #16a34a; } .box.half { background: linear-gradient(135deg, #f59e0b 50%, #fff 50%); }
+  .res { color: #15803d; font-size: 9pt; } .res.todo { color: #b45309; }
   .box { display: inline-block; width: 3.2mm; height: 3.2mm; border: 0.35mm solid #374151; margin-right: 1.5mm; vertical-align: -0.4mm; }
   table.rec { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
   table.rec th, table.rec td { border: 0.3mm solid #9ca3af; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
@@ -56,7 +58,7 @@
 <!-- ============================ 1. 표지 ============================ -->
 <section class="page intro">
   <h1>MRider-Real 차량 확인 목록</h1>
-  <p class="sub">대호 디펜더 #1058 · 샤시 담당용 · 2026-11-08 · 원설계 jrkwon/mrider (<code>resources/mrider/</code>)</p>
+  <p class="sub">대호 디펜더 #1058 · 샤시 담당용 · 작성 2026-11-08 · 결과 반영 2026-11-08 (초록 = 끝, 주황 = 일부) · 원설계 jrkwon/mrider (<code>resources/mrider/</code>)</p>
 
   <h2>이 문서로 하는 일</h2>
   <p>차에서 사진을 찍고 치수를 재서 알려 주시면, 그 값으로 웹 시뮬레이터와 샤시 설계를 맞춥니다.
@@ -77,18 +79,18 @@
   <div class="cols2">
     <p><b>먼저 찍을 사진</b> — 시뮬레이터 모델이 이걸로 갈립니다</p>
     <ul style="list-style:none;padding-left:0">
-      <li><span class="box"></span>1. 구동 모터 플러그 <code>M1</code>: 선 가닥 수와 색</li>
-      <li><span class="box"></span>2. 뒷바퀴 양쪽 기어박스: 모터가 양쪽에 있는지</li>
+      <li><span class="box half"></span>1. 구동 모터 플러그 <code>M1</code>: 선 가닥 수와 색 <span class="res todo">— 모터 2개는 확인, 플러그 사진은 아직</span></li>
+      <li><span class="box ok"></span>2. 뒷바퀴 양쪽 기어박스: 모터가 양쪽에 있는지 <span class="res">— 양쪽 1개씩, 2개</span></li>
       <li><span class="box"></span>3. 조향 모터 커넥터 <code>M2M3</code>: 핀 수 · 선 색 · 키</li>
       <li><span class="box"></span>4. 배터리 팩 커넥터: 단자 모양 · 방향</li>
     </ul>
     <p><b>캘리퍼 · 줄자</b></p>
     <ul style="list-style:none;padding-left:0">
       <li><span class="box"></span>5. 기어박스 원통부(nose) 지름 · 길이 <span class="code">N1 N2</span></li>
-      <li><span class="box"></span>6. 구동 허브 지름 · 돌기 수 <span class="code">H1</span></li>
+      <li><span class="box half"></span>6. 구동 허브 지름 · 돌기 수 <span class="code">H1</span> <span class="res todo">— crest 62.63 mm, 돌기 수 · 다른 쪽은 아직</span></li>
       <li><span class="box"></span>7. 앞바퀴 조향각 · 회전 지름 <span class="code">V2</span></li>
       <li><span class="box"></span>8. 순정 컨트롤러 덮개 크기 · 위치 <span class="code">CC</span></li>
-      <li><span class="box"></span>9. 노트북 가로 · 깊이 · 두께</li>
+      <li><span class="box"></span>9. 메인 컴퓨터(ThinkPad 또는 Jetson AGX Orin) 크기 · 무게</li>
     </ul>
     <p><b>저울</b></p>
     <ul style="list-style:none;padding-left:0">
@@ -96,13 +98,17 @@
     </ul>
     <p><b>부품 각인 읽기</b></p>
     <ul style="list-style:none;padding-left:0">
-      <li><span class="box"></span>11. MOSFET: IRLZ44N인지</li>
-      <li><span class="box"></span>12. LiDAR (팀당 1대): A1M8인지 A2인지</li>
-      <li><span class="box"></span>13. 컨택터 KKA V4: 다이오드 기호</li>
+      <li><span class="box ok"></span>11. MOSFET: IRLZ44N인지 <span class="res todo">— IRFZ44N → 다시 사야 함</span></li>
+      <li><span class="box ok"></span>12. LiDAR (팀당 1대): A1M8인지 A2인지 <span class="res">— A2 (DFR0445)</span></li>
+      <li><span class="box ok"></span>13. 컨택터 KKA V4: 다이오드 기호 <span class="res">— 없음 (85·86 방향 무관)</span></li>
     </ul>
     <p><b>나중에 (전류계 필요)</b></p>
     <ul style="list-style:none;padding-left:0">
       <li><span class="box"></span>14. 구동 모터 stall 전류 <span class="code">I1</span></li>
+    </ul>
+    <p><b>새로 생긴 것</b> (11/08 링크 계산에서)</p>
+    <ul style="list-style:none;padding-left:0">
+      <li><span class="box"></span>15. 킹핀 간격 (왼쪽 ↔ 오른쪽 킹핀 볼트 중심), 타이로드가 앞차축 앞인지 뒤인지 — 타이로드 290 · 암 55 mm는 잼</li>
     </ul>
   </div>
 </section>
@@ -174,7 +180,7 @@
         <div class="why"><b>왜:</b> 4가닥이면 뒷바퀴 모터가 2개이고, 플러그 안에서 병렬로 묶여 있습니다.
         구동 모델, K3/K4 배선, 엔코더를 달 바퀴가 이걸로 정해집니다.</div>
         <div class="now"><b>upstream 차량 #1:</b> 단자 2개, 선 4가닥 (단자마다 2가닥). 오른쪽 모터 노랑+파랑, 왼쪽 모터 초록+빨강.
-        <b>우리 시뮬레이터:</b> 모터 1개 (설명서 기준).</div>
+        <b>11/08 확인:</b> 뒷바퀴 양쪽에 1개씩 2개 — 시뮬레이터에 반영. 플러그 선 색은 아직.</div>
       </div>
       <div class="fig">
         <svg viewBox="0 0 420 300">
@@ -287,7 +293,7 @@
     </ul>
     <div class="why"><b>왜:</b> 엔코더 자석을 붙인 캐리어(링)가 이 허브에 끼워집니다. 고정나사 여유가 <b>0.05 mm</b>뿐이라,
     허브가 조금만 작아도 나사가 허브에 닿지 않습니다.</div>
-    <div class="now"><b>upstream 차량 #1:</b> crest Ø62.82 (허용 오차 ±0.7), 돌기 6개. <b>우리 시뮬레이터:</b> 자석 트랙 외경 Ø77.9 (upstream 최신 Ø78.02).</div>
+    <div class="now"><b>upstream 차량 #1:</b> crest Ø62.82 (허용 오차 ±0.7), 돌기 6개. <b>11/08 실측:</b> crest Ø62.63 (허용 범위 안). 자석 트랙 외경은 upstream 최신 Ø78.02로 반영.</div>
   </div>
   <div class="full"><img src="../../../resources/mrider/docs/images/hub-and-bore.svg" alt="hub and bore"></div>
   <p class="cap">upstream <code>docs/images/hub-and-bore.svg</code>. 왼쪽이 재야 할 허브(차에 있는 것), 오른쪽은 출력할 캐리어의 구멍입니다. 둘을 헷갈리지 마세요.
