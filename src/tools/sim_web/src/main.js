@@ -7,6 +7,8 @@ import { buildVehicle, sidePhotoPlane } from './vehicle.js';
 import { CSTEPS, PINS, LEGEND, MODES } from './circuit.js';
 import { schematicSVG, focusBox, SCH_W, SCH_H, _nets, _blocks, blockRect, wireInfo, PART_OF } from './schematic.js';
 import { layoutSVG } from './layout.js';
+import { FAB } from './fab.js';
+import { MSTEPS, MSUMMARY } from './measure.js';
 import { bicycleStep, turnRadius, ackermann, slew, comHeight, tipAccel, linkage, clamp } from './kinematics.js';
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);   // ROS convention: Z up
@@ -235,7 +237,7 @@ $('hidebody').onchange = () => applyView();
 // fold either side panel down to its title bar (the stats panel is re-rendered, so delegate)
 document.addEventListener('click', (e) => { const f = e.target.closest('.fold'); if (f) f.closest('.panel').classList.toggle('collapsed'); });
 makeVehicle(0x141414);   // our team's car is the black one
-$('color').onclick = () => { makeVehicle((colorIdx ^= 1) ? 0xf2f2f2 : 0x141414); setMode(mode); };
+$('color').onclick = () => { fabSel = null; makeVehicle((colorIdx ^= 1) ? 0xf2f2f2 : 0x141414); setMode(mode); };
 $('photo').onchange = (e) => { photo.visible = e.target.checked; if (photo.visible) setView('side'); };
 
 // --- views -----------------------------------------------------------------------
@@ -362,7 +364,10 @@ addEventListener('keyup', (e) => keys.delete(e.code));
 function setMode(m) {
   stopPlay();
   mode = m;
-  for (const t of ['asm', 'drive', 'circuit']) { $('tab-' + t).classList.toggle('on', m === t); $(t).style.display = m === t ? '' : 'none'; }
+  measWheel(false);
+  for (const t of TABS) { $('tab-' + t).classList.toggle('on', m === t); $(t).style.display = m === t ? '' : 'none'; }
+  if (m !== 'fab') fabBox.visible = false;
+  fabSolo();
   $('hud').style.display = m === 'drive' ? 'block' : 'none';
   if (m !== 'drive') { Object.assign(st, { x: 0, y: 0, yaw: 0, v: 0, delta: 0 }); trailN = 0; trailGeo.setDrawRange(0, 0); }
   $('stats').style.display = m === 'circuit' ? 'none' : '';
@@ -370,8 +375,102 @@ function setMode(m) {
   if (m === 'circuit') showCircuitStep(cstep);
   applyView();
   if (m === 'drive') setView('iso');
+  if (m === 'meas') showMeasStep(mstep);
 }
-for (const t of ['asm', 'drive', 'circuit']) $('tab-' + t).onclick = () => setMode(t);
+const TABS = ['asm', 'drive', 'circuit', 'fab', 'meas'];
+for (const t of TABS) $('tab-' + t).onclick = () => setMode(t);
+
+// --- fab mode: everything that is printed, cut or soldered rather than bought ---------------
+// Clicking an item frames its part in 3D inside an always-on-top box, so it shows through the body.
+const fabBox = new THREE.BoxHelper(undefined, 0xffb36b);
+fabBox.material.depthTest = false; fabBox.renderOrder = 5; fabBox.visible = false; scene.add(fabBox);
+const fabAll = FAB.flatMap((g) => g.items);
+setHtml($('fab'), `<div class="why">만들어야 하는 것 ${fabAll.length}개 · 설계 파일 있음 ${fabAll.filter((i) => i.file).length}개 (STL: hardware/cad/build.sh). 항목을 누르면 3D에서 그 부품을 보여줍니다.</div>
+  <label><input id="fab-solo" type="checkbox" checked> 선택한 부품만 보기 (끄면 차에 달린 위치를 상자로 표시)</label>`
+  + FAB.map((g, gi) => `<h2>${esc(g.group)}</h2><small>${esc(g.note)}</small>` + g.items.map((it, ii) => `
+    <div class="fab-item" data-i="${gi}.${ii}"><b>${esc(it.name)}</b> ${it.file ? `<span class="src meas">${esc(it.file)}</span>` : '<span class="src est">설계 필요</span>'}
+    <small>${esc(it.spec)}</small>${it.how ? `<small>출력: ${esc(it.how)}</small>` : ''}<small class="gate">먼저: ${esc(it.gate)}</small></div>`).join('')).join(''));
+// Solo: hide every mesh of the car that is not part of the selection, and remember exactly which
+// ones, so leaving the tab restores them without touching the step/body visibility rules.
+// soloShow(null) only restores. Shared by the fab and measure tabs.
+const soloHidden = new Set();
+function soloShow(objs) {
+  for (const m of soloHidden) m.visible = true;
+  soloHidden.clear();
+  if (!objs) return;
+  const keep = new Set();
+  for (const o of objs) o.traverse((m) => keep.add(m));
+  veh.car.traverse((m) => { if ((m.isMesh || m.isLine || m.isCSS2DObject) && m.visible && !keep.has(m)) { m.visible = false; soloHidden.add(m); } });
+}
+let fabSel = null;
+function fabSolo() {
+  const solo = mode === 'fab' && fabSel && $('fab-solo').checked;
+  if (fabSel) fabBox.visible = mode === 'fab' && !solo;
+  soloShow(solo ? [fabSel] : null);
+}
+$('fab-solo').onchange = fabSolo;
+$('fab').onclick = (e) => {
+  const el = e.target.closest('.fab-item');
+  if (!el) return;
+  const [gi, ii] = el.dataset.i.split('.').map(Number), it = FAB[gi].items[ii];
+  for (const x of $('fab').querySelectorAll('.fab-item')) x.classList.toggle('on', x === el);
+  let o = veh.parts[it.at];
+  if (it.piece) o = o.userData.pieces.find((p) => p.userData.part.name.startsWith(it.piece));
+  fabSel = o; fabBox.setFromObject(o); fabSolo();
+  frameOn(o);
+};
+function frameOn(o) {                              // point the camera at one part, close enough to read it
+  const box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3());
+  const d = Math.max(0.35, box.getSize(new THREE.Vector3()).length() * 1.8);
+  controls.target.copy(c);
+  camera.fov = 40; camera.updateProjectionMatrix();
+  camera.position.copy(c).add(new THREE.Vector3(1, 0.9, 0.7).setLength(d));
+}
+
+// --- measure mode: what to measure before the printed parts can be designed, step by step ----
+// Same always-on-top box as the fab tab marks where on the car the step is, without hiding the car:
+// here the surroundings are the point (what is in the way, what turns with what).
+let mstep = 0;
+// The body is hidden for the whole tab and the left rear wheel for the wheel-off steps; leaving the
+// tab runs applyView(), which puts the body back, and measWheel() puts the wheel back.
+const leftRear = () => veh.wheels.rear.find((w) => w.position.y > 0);
+const measWheel = (off) => { leftRear().visible = !off; };
+function showMeasStep(i) {
+  mstep = Math.max(0, Math.min(MSTEPS.length, i));   // one page past the steps = the summary sheet
+  veh.body.visible = false;
+  measWheel(MSTEPS[mstep]?.group.includes('떼고'));
+  $('m-pos').textContent = `${mstep + 1} / ${MSTEPS.length + 1}`;
+  const s = MSTEPS[mstep];
+  $('m-fig').style.display = s?.fig ? '' : 'none';
+  if (!s) {
+    fabBox.visible = false; soloShow(null);
+    setHtml($('m-body'), `<h2>기록표 — 한 장에</h2><div class="why">잰 값을 여기 순서대로 적어 주세요. 오른쪽 칸이 지금 파일에 들어 있는 값입니다.</div>
+      <table class="pins"><tr><td><b>무엇</b></td><td><b>들어갈 곳</b></td><td><b>지금</b></td></tr>${MSUMMARY.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`);
+    return;
+  }
+  setHtml($('m-body'), `<span class="chip">${esc(s.group)}</span><h2>${esc(s.title)}</h2>
+    <div class="why">${esc(s.why)}</div>
+    <div class="mdiag" title="누르면 크게">${s.svg}</div>
+    <h3>준비물</h3>${esc(s.tools)}
+    <h3>방법</h3><ol>${s.do.map((d) => `<li>${esc(d)}</li>`).join('')}</ol>
+    ${s.warn ? `<h3>주의</h3><div class="warn">${esc(s.warn)}</div>` : ''}
+    <h3>값이 들어갈 곳</h3><code>${esc(s.out)}</code>`);
+  const o = measObj(s.at), solo = $('m-solo').checked;
+  fabBox.setFromObject(o); fabBox.visible = !solo;
+  soloShow(solo ? [o, ...(s.also || []).map(measObj)] : null);
+  frameOn(o);
+}
+// 'wheelRL' / 'wheelFL' = the left rear / front-left wheel (with its kingpin pivot); anything else is a PARTS id.
+const MEAS_WHEELS = { wheelRL: () => leftRear(), wheelFL: () => veh.wheels.steer.find((p) => p.position.y > 0) };
+const measObj = (k) => MEAS_WHEELS[k]?.() ?? veh.parts[k];
+$('m-solo').onchange = () => showMeasStep(mstep);
+$('m-prev').onclick = () => showMeasStep(mstep - 1);
+$('m-next').onclick = () => showMeasStep(mstep + 1);
+$('m-fig').onclick = () => showFig(`/svg/${MSTEPS[mstep].fig}.svg`);
+$('m-body').onclick = (e) => {                     // enlarge the step's diagram
+  const s = e.target.closest('.mdiag svg');
+  if (s) showFig('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.outerHTML));
+};
 
 // --- circuit mode ----------------------------------------------------------------
 let cstep = 0;
@@ -381,10 +480,12 @@ function showCircuitStep(i) {
   setHtml($('schem'), schematicSVG(cstep, c.parts));
   scrollToFocus(c.parts);
   const kinds = [...new Set(_nets.filter((n) => n[3] === cstep).map((n) => n[2]))];
+  const wires = _nets.map((n, i) => n[3] === cstep ? wireInfo(i) : null).filter(Boolean);
   setHtml($('c-body'), `
     <h2>${esc(c.title)}</h2>
     <div class="why">${esc(c.why)}</div>
     <h3>작업</h3><ol>${c.do.map((d) => `<li>${esc(d)}</li>`).join('')}</ol>
+    ${wires.length ? `<h3>이 단계의 선 (${wires.length})</h3><ol class="wires">${wires.map((w) => `<li><b>${esc(w.from)}</b> → <b>${esc(w.to)}</b>${w.spec ? `<br><small>${esc(w.spec)}</small>` : ''}</li>`).join('')}</ol>` : ''}
     <h3>확인 (계측)</h3><ul class="checks">${c.check.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
     ${kinds.length ? `<div class="legend">${kinds.map((k) => `<span><i style="background:#${LEGEND[k].c.toString(16).padStart(6, '0')}"></i>${esc(LEGEND[k].t)}</span>`).join('')}</div>` : ''}`);
   $('c-fig').onclick = () => showFig(`/svg/${c.fig}.svg`);
@@ -427,7 +528,7 @@ schem.addEventListener('wheel', (e) => {
 }, { passive: false });
 function showWireTip(i, e) {
   const w = wireInfo(i), tip = $('tip');
-  setHtml(tip, `<b>${esc(w.from)}</b><br>→ <b>${esc(w.to)}</b><br>${esc(w.kind)}${w.inline ? ' · ' + esc(w.inline) : ''} <small>(${esc(CSTEPS[w.step].title)})</small>`);
+  setHtml(tip, `<b>${esc(w.from)}</b><br>→ <b>${esc(w.to)}</b><br>${esc(w.kind)}${w.inline ? ' · ' + esc(w.inline) : ''}${w.spec ? `<br><small>${esc(w.spec)}</small>` : ''} <small>(${esc(CSTEPS[w.step].title)})</small>`);
   Object.assign(tip.style, { display: 'block', left: e.clientX + 14 + 'px', top: e.clientY + 14 + 'px' });
 }
 $('fig').onclick = () => { $('fig').style.display = 'none'; };

@@ -37,7 +37,9 @@ assert.ok(Math.abs(tipAccel(0.46, 0.23) - 9.81) < 1e-9);
 const { schematicSVG, _nets, _blocks } = await import('../src/schematic.js');
 const pins = new Set(_blocks.flatMap((bk) => bk.pins.map((pn) => `${bk.id}.${pn[0]}`)));
 for (const n of _nets) for (const end of [n[0], n[1]]) assert.ok(pins.has(end), `unknown pin ${end}`);
-for (let st = 0; st <= 9; st++) assert.ok(schematicSVG(st).startsWith('<svg'));
+const { CSTEPS } = await import('../src/circuit.js');
+for (let st = 0; st < CSTEPS.length; st++) assert.ok(schematicSVG(st).startsWith('<svg'));
+for (const n of _nets) assert.ok(n[3] >= 0 && n[3] < CSTEPS.length, `wire ${n[0]} → ${n[1]} names step ${n[3]}`);
 
 // the 3D wiring view draws every diagram block on a real 3D part, and every wire has a tooltip
 const { PART_OF, wireInfo } = await import('../src/schematic.js');

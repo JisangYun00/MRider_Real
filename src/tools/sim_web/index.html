@@ -33,6 +33,7 @@
   .why { color: #cfd6de; background: #1c232b; border-left: 3px solid #3d6fb3; padding: 5px 8px; border-radius: 3px; }
   ol, ul.checks { margin: 3px 0; padding-left: 18px; }
   ol li, ul.checks li { margin: 2px 0; }
+  ol.wires small { color: #9aa4ae; }
   ul.checks li::marker { content: '☐ '; }
   .nav { display: flex; align-items: center; gap: 6px; margin: 6px 0; }
   .legend span { display: inline-flex; align-items: center; gap: 4px; margin: 4px 8px 0 0; font-size: 11px; }
@@ -58,13 +59,19 @@
   .callout { background: #10151bf0; color: #f0f3f6; border: 1px solid #ffb36b; border-left: 4px solid #ffb36b; border-radius: 4px; padding: 5px 9px; font-size: 12px; max-width: 300px; margin-left: 12px; }
   small.spec { color: #ffc879; }
   #tip .desc { margin-top: 4px; padding-top: 4px; border-top: 1px solid #444; color: #d6dde5; line-height: 1.4; }
+  .fab-item { margin: 4px 0; padding: 5px 7px; background: #1c232b; border-radius: 4px; cursor: pointer; border-left: 3px solid #444; }
+  .fab-item:hover { border-left-color: #3d6fb3; } .fab-item.on { border-left-color: #ffb36b; background: #2a2418; }
+  .fab-item small { display: block; color: #b8c0c8; } .fab-item small.gate { color: #ffc879; }
+  .chip { display: inline-block; font-size: 11px; background: #3d6fb3; color: #fff; border-radius: 10px; padding: 1px 8px; margin-top: 4px; }
+  .mdiag svg { display: block; width: 100%; height: auto; border-radius: 4px; margin: 6px 0; cursor: zoom-in; }
+  #m-body code { background: #2a3038; padding: 1px 4px; border-radius: 3px; }
   .pinlabel { font-size: 10px; color: #f2f2f2; background: #000b; border: 1px solid #555; border-radius: 2px; padding: 0 3px; white-space: nowrap; }
 </style>
 </head>
 <body>
 <div id="left" class="panel">
   <h1>MRider / MITT 웹 트윈 <button class="fold" title="접기 / 펴기"></button></h1>
-  <div class="tabs"><button id="tab-asm" class="on">조립</button> <button id="tab-drive">주행</button> <button id="tab-circuit">회로</button></div>
+  <div class="tabs"><button id="tab-asm" class="on">조립</button> <button id="tab-drive">주행</button> <button id="tab-circuit">회로</button> <button id="tab-fab">제작</button> <button id="tab-meas">실측</button></div>
 
   <div id="asm">
     <h2 id="step-title"></h2>
@@ -93,6 +100,14 @@
     <div id="c-body"></div>
     <details><summary>Teensy 4.1 핀 배정</summary><div id="pins"></div></details>
     <details><summary>운전 모드별 제어권 (초기 구상 p.13)</summary><div id="modes"></div></details>
+  </div>
+
+  <div id="fab" style="display:none"></div>
+
+  <div id="meas" style="display:none">
+    <div class="nav"><button class="small" id="m-prev">◀ 이전</button> <span id="m-pos"></span> <button class="small" id="m-next">다음 ▶</button> <button class="small" id="m-fig">원본 도면</button></div>
+    <label><input id="m-solo" type="checkbox"> 실측할 부분만 보기</label>
+    <div id="m-body"></div>
   </div>
 
   <h2>보기</h2>
