@@ -200,6 +200,10 @@ function layoutBench() {
     const m = new THREE.Mesh(new THREE.TubeGeometry(rounded(pts, 0.012), 200, Math.max(lg.r, 0.002), 8),
       new THREE.MeshStandardMaterial({ color: lg.c, emissive: lg.c, emissiveIntensity: 0.25 }));
     m.userData.wire = { i, step: nets[k][3] }; wireGroup.add(m);
+    if (nets[k][4] && !all) {                         // the inline part (fuse, XT60, resistor) rides the wire's top run
+      const el = document.createElement('div'); el.className = 'pinlabel inl'; el.textContent = nets[k][4];
+      const l = new CSS2DObject(el); l.position.set(mx, (A.p.y + Z.p.y) / 2, H); wireGroup.add(l);
+    }
   });
   wireGroup.visible = false; wiresAt = clock.elapsedTime + 0.6;
   frameBench(Object.values(boxes));

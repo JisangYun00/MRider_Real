@@ -102,7 +102,7 @@ const BUILD = {
   lidarA2: P.lidarA2, webcam: P.webcam, bno085: P.bno085, hallBracket: P.hallBracket, magnetRing: P.magnetRing,
   steeringSensor: P.steeringSensor, mdds30: P.mdds30, estop: P.estop, laptop: P.laptop, lifepo4: P.lifepo4,
   relay: P.relay, ubec: P.ubec, teensy: P.teensy, pololu2806: P.pololu2806, receiver: P.receiver,
-  xt60: P.xt60, fuse: P.bladeFuse, perf: P.perfboard,
+  xt60: P.xt60, fuse: P.bladeFuse, perf: P.perfboard, terminalBlock: P.terminalBlock,
   lid: () => box([V.lid.fa, V.lid.lat, V.lid.t], mat(0xd9b98a, { roughness: 0.8 })),
   tray: () => box([0.235, 0.48, 0.012], mat(0xd9b98a, { roughness: 0.8 })),
 };

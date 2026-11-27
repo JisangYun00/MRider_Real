@@ -146,6 +146,16 @@ export function bladeFuse(amps) {
   return g;
 }
 
+// Barrier terminal strip (JOTB, M4): n poles across X, an upper and a lower screw per pole.
+export function terminalBlock(n = 4) {
+  const g = new THREE.Group(), pitch = 0.011, w = n * pitch + 0.008, st = silver();
+  g.add(at(box([w, 0.025, 0.012], blackPlastic()), 0, 0, 0));
+  for (let i = 0; i <= n; i++) g.add(at(box([0.0015, 0.025, 0.006], blackPlastic()), (i - n / 2) * pitch, 0, 0.009));   // barrier ribs
+  for (let i = 0; i < n; i++) for (const y of [0.0065, -0.0065]) g.add(at(cyl(0.0035, 0.003, st), (i - (n - 1) / 2) * pitch, y, 0.0075));
+  g.add(at(box([w - 0.006, 0.004, 0.0005], mat(0xf0f0f0)), 0, 0, 0.0062));   // white marking strip
+  return g;
+}
+
 export function xt60() {
   const g = new THREE.Group(), y = mat(0xf0b020);
   g.add(at(box([0.016, 0.008, 0.016], y), -0.008, 0, 0)); g.add(at(box([0.016, 0.008, 0.016], y), 0.008, 0, 0));

@@ -170,7 +170,7 @@ export function blockRect(id) {
 export const SCH_H = 1130;
 
 // Diagram block -> the 3D part(s) it is drawn on in the 3D wiring view, where the ids differ.
-export const PART_OF = { f710: ['laptop'], steer_motor: ['steer_gb'], drive_motor: ['drive_gb_l', 'drive_gb_r'], tb: ['tee'], ltb: ['tee'] };
+export const PART_OF = { f710: ['laptop'], steer_motor: ['steer_gb'], drive_motor: ['drive_gb_l', 'drive_gb_r'], tb: ['tee'] };
 
 // Plain-text description of wire i, for the tooltips in both the 2D diagram and the 3D view.
 export function wireInfo(i) {
