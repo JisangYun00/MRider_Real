@@ -7,6 +7,7 @@ import { buildVehicle, sidePhotoPlane } from './vehicle.js';
 import { CSTEPS, PINS, LEGEND, MODES } from './circuit.js';
 import { schematicSVG, focusBox, SCH_W, SCH_H, _nets, _blocks, blockRect, wireInfo, PART_OF } from './schematic.js';
 import { layoutSVG } from './layout.js';
+import { TERM } from './terminals.js';
 import { FAB } from './fab.js';
 import { MSTEPS, MSUMMARY } from './measure.js';
 import { bicycleStep, turnRadius, ackermann, slew, comHeight, tipAccel, linkage, clamp } from './kinematics.js';
@@ -101,6 +102,40 @@ function stick(a, b, r, m) {                       // cylinder from a to b
   c.quaternion.setFromUnitVectors(v3(0, 1, 0), b.clone().sub(a).normalize());
   return c;
 }
+// The fitting on a wire's end at a real terminal (terminals.js), drawn from terminal point p out along dir.
+// Returns where the bare wire starts. Insulated barrels follow the photo guide's colours: blue for the
+// AWG 14 power and motor runs, red for AWG 22–18.
+const TIN = new THREE.MeshStandardMaterial({ color: 0xc9cdd2, metalness: 0.9, roughness: 0.3 });
+const PLUG = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 }), USBM = new THREE.MeshStandardMaterial({ color: 0x8a9096, metalness: 0.5, roughness: 0.4 });
+const SLEEVE = { blue: new THREE.MeshStandardMaterial({ color: 0x1f5fd0, roughness: 0.5 }), red: new THREE.MeshStandardMaterial({ color: 0xd23030, roughness: 0.5 }) };
+const GREEN = new THREE.MeshStandardMaterial({ color: 0x2f9e44, roughness: 0.5 });
+function fitting(type, p, dir, s, kind) {
+  const q = new THREE.Quaternion().setFromUnitVectors(v3(0, 1, 0), dir), sl = SLEEVE[/^(trac|motor)/.test(kind) ? 'blue' : 'red'];
+  const put = (geo, m, from, len) => {             // a part centred on the axis, from..from+len along dir (metres, scaled)
+    const o = new THREE.Mesh(geo, m); o.quaternion.copy(q); o.scale.setScalar(s);
+    o.position.copy(p).addScaledVector(dir, (from + len / 2) * s); wireGroup.add(o);
+  };
+  const cylA = (r, len) => new THREE.CylinderGeometry(r, r, len, 14), boxA = (w, len, d) => new THREE.BoxGeometry(w, len, d);
+  const ring = (arc) => {                           // lug flat on the screw, normal = dir
+    const o = new THREE.Mesh(new THREE.TorusGeometry(0.0042, 0.0009, 8, 24, arc), TIN);
+    o.quaternion.setFromUnitVectors(v3(0, 0, 1), dir); o.scale.setScalar(s); o.position.copy(p); wireGroup.add(o);
+  };
+  let end = 0;
+  switch (type) {
+    case 'ring': case 'fork': ring(type === 'ring' ? Math.PI * 2 : Math.PI * 1.4); put(cylA(0.0015, 0.004), TIN, 0.0005, 0.004); put(cylA(0.0026, 0.008), sl, 0.004, 0.008); end = 0.012; break;
+    case 'spade': put(boxA(0.0064, 0.009, 0.0012), TIN, -0.004, 0.009); put(cylA(0.0026, 0.008), sl, 0.005, 0.008); end = 0.013; break;
+    case 'butt': put(cylA(0.0027, 0.016), sl, -0.002, 0.016); end = 0.014; break;
+    case 'ferrule': put(cylA(0.0011, 0.008), TIN, -0.006, 0.008); put(cylA(0.002, 0.006), sl, 0.002, 0.006); end = 0.008; break;
+    case 'servo': put(boxA(0.0026, 0.014, 0.0078), PLUG, 0, 0.014); end = 0.014; break;
+    case 'pin': put(boxA(0.0026, 0.014, 0.0026), PLUG, 0, 0.014); end = 0.014; break;
+    case 'microfit': put(boxA(0.0045, 0.012, 0.0075), PLUG, 0, 0.012); end = 0.012; break;
+    case 'usb': put(boxA(0.0075, 0.018, 0.012), USBM, 0, 0.018); put(cylA(0.0026, 0.008), PLUG, 0.018, 0.008); end = 0.026; break;
+    case 'solder': put(cylA(0.0021, 0.012), PLUG, 0, 0.012); end = 0.012; break;
+    case 'term2': put(boxA(0.0076, 0.01, 0.0082), GREEN, 0, 0.01); put(cylA(0.0011, 0.004), TIN, 0.008, 0.004); end = 0.012; break;
+    default: end = 0;                               // 'lead': the part's own wire, nothing added
+  }
+  return p.clone().addScaledVector(dir, end * s);
+}
 // Polyline with its corners rounded to radius r, as one curve a tube can follow.
 function rounded(pts, r) {
   const q = pts.filter((p, i) => i === 0 || p.distanceTo(pts[i - 1]) > 1e-6), path = new THREE.CurvePath();
@@ -159,16 +194,17 @@ function layoutBench() {
     it.o.visible = it.label.visible = on;
     it.label.element.classList.toggle('hot', CSTEPS[cstep].parts.includes(id));
   }
-  // Wires to where the parts are going; they appear once the parts have settled. Each used pin gets a
-  // metal stub on the part's side face (diagram L = -x, R = +x) with its name; a wire leaves the stub,
-  // rises to its own lane above every part, runs across in two right-angle legs and drops into the
-  // other stub, so it is always visibly plugged in at both ends and never passes through a part.
+  // Wires to where the parts are going; they appear once the parts have settled. A pin listed in
+  // terminals.js is its real screw / blade / pigtail / header, and the wire ends in the fitting that goes
+  // there (ring lug, receptacle, butt splice, servo plug); any other pin gets a metal stub on the part's
+  // side face (diagram L = -x, R = +x). A wire leaves its terminal, steps clear of its part, rises to its
+  // own lane above every part, runs across in two right-angle legs and comes down the same way.
   if (wireGroup) { for (const l of wireGroup.children.filter((o) => o.isCSS2DObject)) wireGroup.remove(l); bench.remove(wireGroup); }
   wireGroup = new THREE.Group();
   const boxes = Object.fromEntries(ids.map((id) => [id, benchItems[id].bb.clone().translate(benchItems[id].target)]));
-  const clear = Math.max(...Object.values(boxes).map((bx) => bx.max.z)) + 0.03, stubs = {}, strips = {};
+  const clear = Math.max(...Object.values(boxes).map((bx) => bx.max.z)) + 0.03, stubs = {}, strips = {}, labelled = {};
   const used = new Set(nets.flatMap((n) => [n[0], n[1]]));                 // only this step's pins get a place
-  const sidePins = (id, side) => benchItems[id].b.pins.filter((q) => q[1] === side && used.has(`${id}.${q[0]}`));
+  const sidePins = (id, side) => benchItems[id].b.pins.filter((q) => q[1] === side && used.has(`${id}.${q[0]}`) && !TERM[id]?.[q[0]]);
   // Pins sit at least PITCH apart along a header strip on the part's side, so a small board with six
   // wires (the Pololu) does not bunch its pin names; the strip is drawn where it outgrows the part.
   const strip = (id, side) => {
@@ -179,9 +215,21 @@ function layoutBench() {
     if (len > box.max.y - box.min.y + 1e-6) wireGroup.add(at3(new THREE.Mesh(new THREE.BoxGeometry(0.008, len, 0.012), STRIP_MAT), v3(x + d * 0.004, cy, z)));
     return (strips[key] = { x: x + (len > box.max.y - box.min.y + 1e-6 ? d * 0.008 : 0), y0: cy + len / 2, len, z, n });
   };
-  const pin = (ref) => {
+  const pin = (ref, kind) => {
     if (stubs[ref]) return stubs[ref];
     const [id, pn] = ref.split('.'), b = benchItems[id].b, def = b.pins.find((q) => q[0] === pn), side = def[1];
+    const t = TERM[id]?.[pn];
+    if (t) {                                        // the real terminal, in the part's frame at its bench pose
+      const it = benchItems[id], m = new THREE.Matrix4().compose(it.target, it.o.quaternion, it.o.scale);
+      const p = v3(t[0], t[1], t[2]).applyMatrix4(m), dir = v3(...t[3]).applyQuaternion(it.o.quaternion).normalize();
+      const end = fitting(t[4], p, dir, clamp(it.o.scale.x, 1, 2.5), kind);
+      if (!all) {                                   // short name only (the wire's tooltip has the rest), staggered so neighbours do not stack
+        const j = (labelled[id] = (labelled[id] ?? -1) + 1), sc = clamp(it.o.scale.x, 1, 2.5);
+        const el = document.createElement('div'); el.className = 'pinlabel'; el.textContent = def[2].split(/ [←→(]/)[0];
+        const l = new CSS2DObject(el); l.position.copy(end).addScaledVector(dir, (0.004 + (j % 3) * 0.011) * sc); l.center.set(0.5, 0.5); wireGroup.add(l);
+      }
+      return (stubs[ref] = { p: end, dir, box: boxes[id] });
+    }
     const same = sidePins(id, side), j = same.findIndex((q) => q[0] === pn), d = side === 'L' ? -1 : 1, st = strip(id, side);
     const base = v3(st.x, st.y0 - (j + 0.5) / st.n * st.len, st.z);
     const tip = base.clone().add(v3(d * 0.014, 0, 0));
@@ -190,19 +238,28 @@ function layoutBench() {
       const el = document.createElement('div'); el.className = 'pinlabel'; el.textContent = def[2];
       const l = new CSS2DObject(el); l.position.copy(tip); l.center.set(d < 0 ? 1.08 : -0.08, 0.5); wireGroup.add(l);
     }
-    return (stubs[ref] = { p: tip, d });
+    return (stubs[ref] = { p: tip, dir: v3(d, 0, 0), box: boxes[id] });
   };
   nets.forEach(([a, z, kind], k) => {
-    const A = pin(a), Z = pin(z), lg = LEGEND[kind], i = _nets.indexOf(nets[k]);
+    const A = pin(a, kind), Z = pin(z, kind), lg = LEGEND[kind], i = _nets.indexOf(nets[k]);
     const H = clear + (k % 12) * 0.008, out = 0.018 + (k % 4) * 0.007;
-    const ax = A.p.x + A.d * out, zx = Z.p.x + Z.d * out, mx = (ax + zx) / 2 + ((k % 5) - 2) * 0.01;
-    const pts = [A.p, v3(ax, A.p.y, A.p.z), v3(ax, A.p.y, H), v3(mx, A.p.y, H), v3(mx, Z.p.y, H), v3(zx, Z.p.y, H), v3(zx, Z.p.y, Z.p.z), Z.p];
+    // out of the terminal along its direction, then sideways off the part if the climb would cross it, then up
+    const lead = (T) => {
+      const p1 = T.p.clone().addScaledVector(T.dir, out), bx = T.box, p2 = p1.clone();
+      if (p1.z < bx.max.z && p1.x > bx.min.x && p1.x < bx.max.x && p1.y > bx.min.y && p1.y < bx.max.y) {
+        const e = [[p1.x - bx.min.x, 'x', bx.min.x - 0.012], [bx.max.x - p1.x, 'x', bx.max.x + 0.012], [p1.y - bx.min.y, 'y', bx.min.y - 0.012], [bx.max.y - p1.y, 'y', bx.max.y + 0.012]].sort((u, w) => u[0] - w[0])[0];
+        p2[e[1]] = e[2];
+      }
+      return [T.p, p1, p2, v3(p2.x, p2.y, H)];
+    };
+    const LA = lead(A), LZ = lead(Z), mx = (LA[3].x + LZ[3].x) / 2 + ((k % 5) - 2) * 0.01;
+    const pts = [...LA, v3(mx, LA[3].y, H), v3(mx, LZ[3].y, H), ...LZ.reverse()];
     const m = new THREE.Mesh(new THREE.TubeGeometry(rounded(pts, 0.012), 200, Math.max(lg.r, 0.002), 8),
       new THREE.MeshStandardMaterial({ color: lg.c, emissive: lg.c, emissiveIntensity: 0.25 }));
     m.userData.wire = { i, step: nets[k][3] }; wireGroup.add(m);
     if (nets[k][4] && !all) {                         // the inline part (fuse, XT60, resistor) rides the wire's top run
       const el = document.createElement('div'); el.className = 'pinlabel inl'; el.textContent = nets[k][4];
-      const l = new CSS2DObject(el); l.position.set(mx, (A.p.y + Z.p.y) / 2, H); wireGroup.add(l);
+      const l = new CSS2DObject(el); l.position.set(mx, (LA[3].y + LZ[3].y) / 2, H); wireGroup.add(l);
     }
   });
   wireGroup.visible = false; wiresAt = clock.elapsedTime + 0.6;

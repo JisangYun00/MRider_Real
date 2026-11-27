@@ -47,4 +47,12 @@ const { PARTS, INNER } = await import('../src/config.js');
 const ids = new Set([...PARTS.map((p) => p.id), ...Object.values(INNER).flat().map((c) => c.id)]);
 for (const bk of _blocks) for (const pid of PART_OF[bk.id] || [bk.id]) assert.ok(ids.has(pid), `no 3D part for diagram block ${bk.id}`);
 _nets.forEach((_, i) => assert.ok(wireInfo(i).from && wireInfo(i).to));
+// every wired pin lands on a real terminal in the 3D wiring (a typo would silently fall back to a side stub)
+const { TERM } = await import('../src/terminals.js');
+const ENDS = new Set(['ring', 'fork', 'spade', 'butt', 'ferrule', 'servo', 'pin', 'microfit', 'usb', 'solder', 'term2', 'lead']);
+for (const n of _nets) for (const ref of [n[0], n[1]]) {
+  const [id, pn] = ref.split('.'), t = TERM[id]?.[pn];
+  assert.ok(t, `wired pin ${ref} has no 3D terminal`);
+  assert.ok(ENDS.has(t[4]) && t[3].length === 3, `terminal ${ref} has a bad end or direction`);
+}
 console.log('kinematics + schematic ok');
