@@ -62,10 +62,10 @@ export const FAB = [
   },
   {
     group: '만능기판 납땜', note: '브레드보드 금지 — 납땜한 만능기판 + 5 mm 단자대', items: [
-      { at: 'relay_board', name: '릴레이 드라이버 보드', file: '',
+      { at: 'relay_board', name: '릴레이 드라이버 보드', file: 'src/tools/sim_web/public/svg/relay-board-perfboard-layout.svg',
         spec: 'MOSFET IRLZ44N (받은 IRFZ44N은 교체) · 게이트 10 kΩ 풀다운 · 100 Ω 직렬 · 코일마다 1N4007',
         gate: '파워 박스 안 위치 확정' },
-      { at: 'signal_board', name: '신호 보드 80 × 80', file: '',
+      { at: 'signal_board', name: '신호 보드 80 × 80', file: 'src/tools/sim_web/public/svg/signal-board-perfboard-layout.svg',
         spec: 'Teensy (헤더 소켓, VUSB–VIN 절단) · Pololu · 수신기 사이 신호선과 풀업',
         gate: '회로 탭 결선 순서대로' },
     ],
