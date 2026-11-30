@@ -30,8 +30,8 @@ export const FAB = [
         spec: '배터리 베이 안 몰딩 보스 위에 서서 뚜껑이 휘지 않게 받침 · 위에서 M5×20, 너트는 기둥 안에 매립',
         gate: 'V4 D12 (테두리 면 → 각 보스 면 깊이). 배터리 스트랩 나사를 건드리지 않고 배터리가 빠지는지 확인' },
       { at: 'power_box', name: '파워 박스', file: '',
-        spec: '컨택터 · 릴레이 K1–K4 · 퓨즈 · UBEC ×2 · LiFePO4 · M3 열압입 인서트 (트윈 크기 170×160×100은 추정)',
-        gate: 'V4 E1–E8 · #7 #8 부품 실물 확보 후 치수 재기' },
+        spec: '컨택터 · 퓨즈 · UBEC ×2 · LiFePO4 · M3 열압입 인서트 (트윈 크기 170×160×100은 추정)',
+        gate: 'V4 E1–E8 · #8 부품 실물 확보 후 치수 재기' },
       { at: 'logic_box', name: '로직 박스', file: '',
         spec: 'Teensy 4.1 · Pololu MUX · FS-iA6B · M3 열압입 인서트 (트윈 크기 140×100×50은 추정) · 매주 여는 상자',
         gate: 'V4 E1–E8 · 신호 보드 완성 후' },
@@ -62,11 +62,8 @@ export const FAB = [
   },
   {
     group: '만능기판 납땜', note: '브레드보드 금지 — 납땜한 만능기판 + 5 mm 단자대', items: [
-      { at: 'relay_board', name: '릴레이 드라이버 보드', file: 'src/tools/sim_web/public/svg/relay-board-perfboard-layout.svg',
-        spec: 'MOSFET IRLZ44N (받은 IRFZ44N은 교체) · 게이트 10 kΩ 풀다운 · 100 Ω 직렬 · 코일마다 1N4007',
-        gate: '파워 박스 안 위치 확정' },
       { at: 'signal_board', name: '신호 보드 80 × 80', file: 'src/tools/sim_web/public/svg/signal-board-perfboard-layout.svg',
-        spec: 'Teensy (헤더 소켓, VUSB–VIN 절단) · Pololu · 수신기 사이 신호선과 풀업',
+        spec: 'Teensy (헤더 소켓, VUSB–VIN 절단) · Pololu · 수신기 사이 신호선과 풀업 · E-stop 감지 분압 10 k / 2.7 k (옛 릴레이 보드에서 옮김)',
         gate: '회로 탭 결선 순서대로' },
     ],
   },

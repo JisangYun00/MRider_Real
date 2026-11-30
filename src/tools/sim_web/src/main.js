@@ -549,6 +549,7 @@ function showCircuitStep(i) {
     ${wires.length ? `<h3>이 단계의 선 (${wires.length})</h3><ol class="wires">${wires.map((w) => `<li><b>${esc(w.from)}</b> → <b>${esc(w.to)}</b>${w.spec ? `<br><small>${esc(w.spec)}</small>` : ''}</li>`).join('')}</ol>` : ''}
     <h3>확인 (계측)</h3><ul class="checks">${c.check.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
     ${kinds.length ? `<div class="legend">${kinds.map((k) => `<span><i style="background:#${LEGEND[k].c.toString(16).padStart(6, '0')}"></i>${esc(LEGEND[k].t)}</span>`).join('')}</div>` : ''}`);
+  $('c-fig').style.display = c.fig ? '' : 'none';
   $('c-fig').onclick = () => showFig(`/svg/${c.fig}.svg`);
   $('c-pos').textContent = `${cstep + 1} / ${CSTEPS.length}`;
   if (bench) applyView();
@@ -595,7 +596,7 @@ function showWireTip(i, e) {
 $('fig').onclick = () => { $('fig').style.display = 'none'; };
 const showFig = (src) => { $('fig-img').src = src; $('fig').style.display = 'flex'; };
 $('view-plan').onclick = () => showFig('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(layoutSVG()));
-setHtml($('modes'), `<table class="pins"><tr><td><b>상태</b></td><td><b>접촉기</b></td><td><b>모터 선택</b></td><td><b>구동 주체</b></td></tr>${MODES.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`);
+setHtml($('modes'), `<table class="pins"><tr><td><b>상태</b></td><td><b>접촉기</b></td><td><b>MUX (CH5)</b></td><td><b>구동 주체</b></td></tr>${MODES.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`);
 setHtml($('pins'), `<table class="pins">${PINS.map(([p, what, s]) => `<tr><td><b>${esc(p)}</b></td><td>${esc(what)}</td><td><span class="src ${s === '문서' ? 'meas' : 'est'}">${esc(s)}</span></td></tr>`).join('')}</table>`);
 
 function readInput() {

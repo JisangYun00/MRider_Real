@@ -100,7 +100,7 @@ export const PARTS = [
 
   // 4 — drive electronics, footwell (positions est)
   { id: 'mdds30', model: 'mdds30', name: 'Cytron MDDS30 모터드라이버 (개방 장착)', ref: '#3', size: [0.0965, 0.1016, 0.042], pos: [fw.x, 0.01, fw.z + 0.021], mass: 0.26, step: 4, src: 'meas', from: [0, 0, 1], spec: '풋웰, 열린 공기 + 가드 · 상자에 넣지 않음 (방열판)' },
-  { id: 'power_box', model: 'enclosure', name: '파워 박스 — LiFePO4, 릴레이 K1–K4 + 컨택터, 퓨즈, UBEC ×2', ref: '#7 #8a #11 #12', size: [0.17, 0.16, 0.10], pos: [fw.x, -0.135, fw.z + 0.05], mass: 0.25, step: 4, src: 'est', from: [0, 0, 1], spec: '컨택터 · 릴레이 K1–K4 · 퓨즈 · UBEC ×2 · 로직 박스와 분리' },
+  { id: 'power_box', model: 'enclosure', name: '파워 박스 — LiFePO4, 컨택터, 퓨즈, UBEC ×2', ref: '#7 #8a #11 #12', size: [0.17, 0.16, 0.10], pos: [fw.x, -0.135, fw.z + 0.05], mass: 0.25, step: 4, src: 'est', from: [0, 0, 1], spec: '컨택터 · 퓨즈 · UBEC ×2 · 로직 박스와 분리 (릴레이 없음)' },
   { id: 'logic_box', model: 'enclosure', name: '로직 박스 — Teensy 4.1, Pololu MUX, FS-iA6B', ref: '#2 #9 #10', size: [0.14, 0.10, 0.05], pos: [fw.x, 0.15, fw.z + 0.025], mass: 0.1, step: 4, src: 'est', from: [0, 0, 1], spec: 'Teensy · Pololu MUX · 수신기 · 파워 박스와 분리' },
 
   // 5 — the human override
@@ -117,13 +117,8 @@ export const PARTS = [
 export const INNER = {
   power_box: [
     { id: 'lifepo4', model: 'lifepo4', name: 'SantaLi SLB1206 12.8V 6Ah LiFePO4', at: [0, 0.045, -0.003] },
-    { id: 'K1', model: 'relay', args: [5], name: 'K1 조향 A (70A SPDT)', at: [-0.06, -0.03, -0.012] },
-    { id: 'K2', model: 'relay', args: [5], name: 'K2 조향 B', at: [-0.03, -0.03, -0.012] },
-    { id: 'K3', model: 'relay', args: [5], name: 'K3 구동 A', at: [0.0, -0.03, -0.012] },
-    { id: 'K4', model: 'relay', args: [5], name: 'K4 구동 B', at: [0.03, -0.03, -0.012] },
     { id: 'KC', model: 'relay', args: [4], name: 'E-stop 컨택터 (40A SPST-NO, 30→87)', at: [0.065, -0.03, -0.012] },
-    { id: 'relay_board', model: 'perf', args: [0.08, 0.05], rot: [Math.PI / 2, 0, 0], name: '릴레이 드라이버 보드 GA6 (IRLZ44N, 10k 풀다운) — 받은 것은 IRFZ44N, 교체 필요', at: [0, -0.072, 0.0] },
-    { id: 'tee', model: 'terminalBlock', args: [4], name: '구동 단자대 30 A M4 (JOTB, 컨택터 87 뒤 → MDDS30 · 순정 ECU)', at: [0.06, -0.002, 0.03] },
+    { id: 'tee', model: 'terminalBlock', args: [4], name: '구동 단자대 30 A M4 (JOTB, 컨택터 87 뒤 → MDDS30)', at: [0.06, -0.002, 0.03] },
     { id: 'ltb', model: 'terminalBlock', args: [4], name: '분배 단자대 (로직 +12 V → E-stop · UBEC, 안내서 권장안)', at: [0.0, -0.002, 0.03] },
     { id: 'ubecA', model: 'ubec', name: 'UBEC A → Teensy VIN', at: [-0.045, -0.002, -0.035] },
     { id: 'ubecB', model: 'ubec', name: 'UBEC B → 수신기·Pololu', at: [0.045, -0.002, -0.035] },
@@ -141,12 +136,11 @@ export const INNER = {
 
 // What each part is and what it does in the system, for the hover tooltip (upstream architecture.md,
 // dbw.md, safety.md). Keyed by PARTS / INNER id, which is also the circuit diagram's block id.
-const RELAY = '모터 선 하나를 순정 ECU(87a, 코일 OFF) 또는 MDDS30(87, 코일 ON) 중 한쪽에만 연결하는 전환 릴레이. 전기가 끊기면 순정 쪽으로 돌아간다.';
 export const DESC = {
   trac_batt: '차를 움직이는 메인 배터리(12 V 납축). 구동·조향 모터 전원이 여기서 나오고, E-stop 컨택터가 이 전원을 끊는다.',
-  lifepo4: '로직 전용 배터리(12.8 V LiFePO₄). Teensy·수신기·릴레이 코일 전원. 구동 배터리와 분리해서, 모터가 걸려 전압이 떨어져도 제어기가 리셋되지 않게 한다.',
+  lifepo4: '로직 전용 배터리(12.8 V LiFePO₄). Teensy·수신기·컨택터 코일 전원. 구동 배터리와 분리해서, 모터가 걸려 전압이 떨어져도 제어기가 리셋되지 않게 한다.',
   KC: 'E-stop 컨택터(40 A 릴레이). 코일에 전기가 있을 때만 구동 전원이 이어진다. E-stop을 누르거나 로직 전원이 끊기면 떨어져서 모터 전원을 차단한다.',
-  estop: '비상정지 버튼. 누르면 NC 접점 2개가 열려 ① 컨택터(구동 전원 차단)와 ② 릴레이 MUX(순정 모드로 복귀)가 동시에 떨어진다. 소프트웨어 없이 동작한다.',
+  estop: '비상정지 버튼. 누르면 NC 접점 2개가 열려 ① 컨택터가 떨어져 구동 전원이 끊기고 ② Teensy 핀 20이 E-stop을 알아챈다. 소프트웨어 없이 동작한다.',
   ubecA: '12 V → 5 V 변환기. Teensy 전용 전원.',
   ubecB: '12 V → 5 V 변환기. 수신기와 Pololu MUX 전원. Teensy와 따로 두어서, 하나가 죽어도 송신기 수동 조종은 살아 있다.',
   teensy: '차량 제어기(Teensy 4.1). 노트북이 보낸 조향각·속도 명령을 받아 조향을 200 Hz 이상으로 위치 제어하고, 센서를 읽고, 안전 감시를 한다. 노트북과는 micro-ROS(USB)로 통신.',
@@ -156,11 +150,9 @@ export const DESC = {
   as5600: '절대각 센서(AS5600). 앞바퀴 킹핀 위 자석의 방향을 읽어 실제 조향각을 잰다. 전원을 켜자마자 각도를 알고, 기어박스 유격도 그대로 보인다.',
   imu: 'IMU(BNO085). 차의 방향·각속도·가속도. EKF에서 바퀴 오도메트리와 합쳐 위치 추정을 보정한다.',
   pololu: '하드웨어 RC 신호 선택기(Pololu #2806). SEL 채널에 따라 Teensy 신호 또는 송신기 신호를 모터 드라이버로 보낸다. Teensy가 멈춰도 사람이 조종할 수 있게 하는 안전장치(Layer B).',
-  relay_board: '릴레이 드라이버 보드. MOSFET 하나로 릴레이 4개 코일을 같이 켠다. 켜지면 DBW(자율) 모드, 꺼지면 순정 모드. 10 k 풀다운이 "전원이 꺼지면 순정"을 보장한다.',
   signal_board: '신호 보드(만능기판). Teensy·Pololu·수신기 사이 신호선과 풀업 저항을 모은다.',
-  mdds30: '모터 드라이버(Cytron MDDS30). RC 펄스를 받아 모터 2개에 전력을 준다. M1 = 조향, M2 = 구동. 펄스가 끊기면 모터를 멈춘다.',
-  stock_ecu: '순정 컨트롤러(리모컨 수신기 + 모터 제어). 순정 모드에서는 이것이 모터를 돌린다. MRider는 선을 자르지 않고 플러그 사이에 끼운다.',
-  K1: '조향 모터 선 A. ' + RELAY, K2: '조향 모터 선 B. ' + RELAY, K3: '구동 모터 선 A. ' + RELAY, K4: '구동 모터 선 B. ' + RELAY,
+  mdds30: '모터 드라이버(Cytron MDDS30). RC 펄스를 받아 모터 2개에 전력을 준다. M1 = 조향, M2 = 구동 — 두 모터에 바로 물려 있다(릴레이 없음). 펄스가 끊기면 모터를 멈춘다.',
+  stock_ecu: '순정 컨트롤러(리모컨 수신기 + 모터 제어). 지금 회로에서는 쓰지 않는다 — 조향·구동 플러그를 뽑아 MDDS30에 꽂고, ECU는 아무것도 꽂지 않은 채 차에 남긴다.',
   steer_gb: '조향 모터(RS-380 + 기어박스). 앞 가운데에서 크랭크로 타이로드를 좌우로 밀어 앞바퀴를 꺾는다.',
   drive_gb_l: '구동 모터(RS-390 + 기어박스, 왼쪽 뒷바퀴). 오른쪽 모터와 M1 플러그 안에서 병렬로 묶여 한 채널로 돈다.',
   drive_gb_r: '구동 모터(RS-390 + 기어박스, 오른쪽 뒷바퀴). 왼쪽 모터와 M1 플러그 안에서 병렬로 묶여 한 채널로 돈다.',
@@ -169,12 +161,12 @@ export const DESC = {
   f710: '게임패드 무선 동글. 노트북에서 소프트웨어로 수동 운전(teleop)할 때 쓴다. 하드웨어 오버라이드는 RC 송신기가 맡는다.',
   laptop: '메인 컴퓨터(ROS 2 Humble). SLAM·Nav2·인지를 돌리고 Teensy에 명령을 보낸다. 자기 배터리로 동작한다.',
   lid: '배터리 베이 뚜껑 겸 장비판. 마스트와 박스가 여기에 고정된다.',
-  power_box: '파워 박스. 대전류 부품(컨택터, 릴레이 MUX, 퓨즈, UBEC)을 로직과 떨어뜨려 모은다.',
+  power_box: '파워 박스. 대전류 부품(컨택터, 퓨즈, UBEC)을 로직과 떨어뜨려 모은다.',
   logic_box: '로직 박스. Teensy, Pololu MUX, 수신기 — 매주 여는 상자라서 30 A 배선이 들어오지 않게 분리한다.',
   fuse25: '25 A 퓨즈. 구동 배터리 바로 옆 — 보호받지 않는 구간을 몇 cm로 줄인다.',
   fuse5: '5 A 퓨즈. 로직 배터리 보호.',
   xt60: 'XT60 커넥터. 구동 갈래를 떼어 낼 수 있게 하는 분리점.',
-  tee: '구동 단자대(30 A, M4). 윗나사 = 들어오는 선(컨택터 87, XT60 −), 아랫나사 = MDDS30과 순정 ECU로 나가는 선. 왼쪽 끝 + / 오른쪽 끝 −.',
+  tee: '구동 단자대(30 A, M4). 윗나사 = 들어오는 선(컨택터 87, XT60 −), 아랫나사 = MDDS30으로 나가는 선. 왼쪽 끝 + / 오른쪽 끝 −.',
   ltb: '분배 단자대(로직). 5 A 퓨즈 뒤 +12 V를 E-stop 두 유닛과 UBEC A·B로 나눈다. 원본 문서에 없어 안내서 권장안을 따른다.',
   tray: '노트북 트레이. 스페어타이어를 뗀 자리에 양 측벽 위로 걸친다.',
   shock: '순정 뒷바퀴 코일 서스펜션.',
