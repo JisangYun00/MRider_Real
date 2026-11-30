@@ -26,6 +26,7 @@ CAP_TRY=${CAP_TRY:-"13.0"}            # 11/27: 13.1 이 출력해 보니 살짝 
 RING_DELTA=${RING_DELTA:-0}
 HEAD_AF=${HEAD_AF:-13.1}              # 볼트 머리 12.9–13.0 + 프린터가 구멍을 약 0.3 작게 뽑는 것을 맞춘 값
 HUB_D=$(awk "BEGIN { print 62.82 + $RING_DELTA }")   # scad 기본 HUB_D 62.82 + 시험 링 결과
+SLOT_W=${SLOT_W:-5.4}                 # open-top magnet slot width (encoder_ring_slot.scad); coupon tries ±0.2
 MAG_CLEAR=${MAG_CLEAR:-0.1}           # 자석 구멍 = 5.0 + 이 값. scad 기본 -0.1(Ø4.9)은 우리 프린터에서 자석이 안 들어감 (11/27) → Ø5.1
 
 rm -f "$OUT"/encoder_gauge_*.stl "$OUT"/steering_cap_af*.stl
@@ -41,6 +42,10 @@ openscad -q -o "$OUT/steering_cap.stl" -D "HEAD_AF=$HEAD_AF" "$CAD/steering_magn
 for p in hall_bracket lidar_cap camera_mount; do
     openscad -q -o "$OUT/$p.stl" "$p.scad"
 done
+# magnet ring with open-top slots, cut from the encoder_ring.stl just built (magnets would not enter the
+# bridged Ø5.1 pockets, 11/29). Coupon first: 3 slot widths, then set SLOT_W to the one that fits.
+openscad -q -o "$OUT/encoder_ring_slot_coupon.stl" -D 'PART="coupon"' -D "SLOT_W=$SLOT_W" encoder_ring_slot.scad
+openscad -q -o "$OUT/encoder_ring_slot.stl" -D "SLOT_W=$SLOT_W" encoder_ring_slot.scad
 
 ls -l "$OUT"
 echo "본품: 자석 링 HUB_D = $HUB_D (RING_DELTA = $RING_DELTA) · 자석 구멍 Ø$(awk "BEGIN { print 5.0 + $MAG_CLEAR }") · 킹핀 캡 HEAD_AF = $HEAD_AF"
