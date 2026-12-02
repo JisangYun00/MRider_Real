@@ -28,8 +28,8 @@ RADIAL_ROOM = 46.0;    // nothing nearer the axle than this inside the 8 mm slic
 
 /* [Magnet ring — from drive_encoder_carrier.scad] */
 RING_OD     = 78.02;
-RING_W      = 6.0;
-RING_Z      = (AXIAL_GAP - RING_W) / 2;   // ring pushed on to leave equal room both sides: 1.0
+RING_W      = 6.5;     // 12/01: ring thickened 6.0 -> 6.5. Sensors stay at the gap centre, so the bracket is unchanged
+RING_Z      = (AXIAL_GAP - RING_W) / 2;   // ring pushed on to leave equal room both sides: 0.75
 
 /* [Sensors] */
 GAP         = 2.0;     // air gap, ring surface -> sensor face (upstream: 1–3)
